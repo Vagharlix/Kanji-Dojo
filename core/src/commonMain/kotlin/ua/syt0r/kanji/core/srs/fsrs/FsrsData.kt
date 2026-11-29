@@ -62,5 +62,12 @@ data class FsrsAnswers(
     val again: FsrsCard,
     val hard: FsrsCard,
     val good: FsrsCard,
-    val easy: FsrsCard
+    val easy: FsrsCard,
+    /** Intervals to show on the buttons: before fuzz, like jiten.moe */
+    val previewIntervals: Map<FsrsReviewRating, kotlin.time.Duration> = mapOf(
+        FsrsReviewRating.Again to again.interval,
+        FsrsReviewRating.Hard to hard.interval,
+        FsrsReviewRating.Good to good.interval,
+        FsrsReviewRating.Easy to easy.interval
+    )
 )

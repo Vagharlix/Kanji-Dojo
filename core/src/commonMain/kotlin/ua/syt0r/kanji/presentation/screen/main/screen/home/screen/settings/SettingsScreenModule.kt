@@ -5,6 +5,7 @@ import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DefaultHomeTabSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.BooleanPreferenceSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyResetTimeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DesiredRetentionSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.FsrsParametersSettingItem
@@ -12,7 +13,11 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.LearnAheadSettingItem
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.setting_day_boundary_description
+import ua.syt0r.kanji.setting_day_boundary_item
 import ua.syt0r.kanji.setting_fsrs_learning_steps_item
+import ua.syt0r.kanji.setting_load_balancing_description
+import ua.syt0r.kanji.setting_load_balancing_item
 import ua.syt0r.kanji.setting_fsrs_relearning_steps_item
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.MaxIntervalSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.PassFailSettingItem
@@ -44,7 +49,7 @@ val settingsScreenModule = module {
             FsrsStepsSettingItem(
                 property = get<PreferencesContract.AppPreferences>().fsrsLearningSteps,
                 title = Res.string.setting_fsrs_learning_steps_item,
-                placeholder = "1m 10m"
+                placeholder = "10m"
             ),
             FsrsStepsSettingItem(
                 property = get<PreferencesContract.AppPreferences>().fsrsRelearningSteps,
@@ -52,6 +57,16 @@ val settingsScreenModule = module {
                 placeholder = "10m"
             ),
             LearnAheadSettingItem(appPreferences = get()),
+            BooleanPreferenceSettingItem(
+                property = get<PreferencesContract.AppPreferences>().dayBoundaryScheduling,
+                title = Res.string.setting_day_boundary_item,
+                description = Res.string.setting_day_boundary_description
+            ),
+            BooleanPreferenceSettingItem(
+                property = get<PreferencesContract.AppPreferences>().loadBalancing,
+                title = Res.string.setting_load_balancing_item,
+                description = Res.string.setting_load_balancing_description
+            ),
             MaxIntervalSettingItem(appPreferences = get()),
             PassFailSettingItem(appPreferences = get())
         )

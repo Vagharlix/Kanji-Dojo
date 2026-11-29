@@ -73,8 +73,14 @@ interface PreferencesContract {
         /** Anki-style relearning steps, e.g. "10m". Empty: straight to day-based reviews */
         val fsrsRelearningSteps: SuspendedProperty<String>
 
-        /** Anki's learn ahead limit in minutes */
+        /** Learn ahead limit in minutes (jiten.moe / Anki) */
         val learnAheadMinutes: SuspendedProperty<Int>
+
+        /** jiten.moe day boundary scheduling */
+        val dayBoundaryScheduling: SuspendedProperty<Boolean>
+
+        /** jiten.moe load balancing of fuzzed review dates */
+        val loadBalancing: SuspendedProperty<Boolean>
     }
 
     interface PracticePreferences {

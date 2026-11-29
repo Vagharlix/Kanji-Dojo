@@ -63,7 +63,12 @@ fun Module.applySrsDefinitions() {
     }
 
     factory<SrsScheduler> {
-        DefaultSrsScheduler(fsrsScheduler = get(), fsrsConfigurationRepository = get())
+        DefaultSrsScheduler(
+            fsrsScheduler = get(),
+            fsrsConfigurationRepository = get(),
+            srsCardRepository = get(),
+            appPreferences = get()
+        )
     }
     single<FsrsConfigurationRepository> {
         DefaultFsrsConfigurationRepository(appPreferences = get())

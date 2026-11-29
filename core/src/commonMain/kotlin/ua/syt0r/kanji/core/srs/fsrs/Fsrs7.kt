@@ -92,65 +92,85 @@ class Fsrs7(
     }
 
     /**
-     * Interval in fractional days after which retrievability drops to [desiredRetention].
-     * The curve has no closed-form inverse, so it is solved with Newton's method in
-     * log-time (as in the reference implementation) followed by a bisection safeguard.
+     * Fractional days until retrievability falls to [desiredRetention].
+     *
+     * Same solver as jiten.moe (FsrsHelperV7.NextInterval): Newton's method on log-time
+     * starting from the larger stability, steps clamped to +-4, accepted within 1e-3 of the
+     * target, otherwise a bisection.
      */
     fun interval(state: MemoryState, desiredRetention: Double): Double {
-        val s = state.longStability.coerceIn(S_MIN, S_MAX)
-        val sShort = state.shortStability.coerceIn(S_MIN, S_MAX)
-        val d = state.difficulty.coerceIn(D_MIN, D_MAX)
-        val target = desiredRetention.coerceIn(0.01, 0.999)
+        val retention = desiredRetention.coerceIn(DESIRED_RETENTION_MIN, DESIRED_RETENTION_MAX)
+        if (retention >= DESIRED_RETENTION_MAX) return 0.0
 
-        val c = CurveCoefficients(s, sShort, d)
+        val clamped = clampState(state)
+        val minLogT = ln(MIN_T)
+        val maxLogT = ln(S_MAX)
+        var logT = ln(max(max(clamped.longStability, clamped.shortStability), MIN_T))
 
-        // Phase 1: Newton in u = ln(t)
-        var u = ln(max(s, 1e-10))
         repeat(NEWTON_ITERATIONS) {
-            u = u.coerceIn(LN_MIN_T, LN_MAX_T)
-            val t = exp(u).coerceIn(MIN_T, MAX_T)
-            val (r, drdt) = c.valueAndDerivative(t)
-            val dfdu = min(drdt * t, -1e-12)
-            u -= (r - target) / dfdu
+            logT = logT.coerceIn(minLogT, maxLogT)
+            val t = exp(logT).coerceIn(MIN_T, S_MAX)
+            val (r, derivative) = retrievabilityAndDerivative(t, clamped)
+            val slope = min(derivative * t, -1e-12)
+            logT -= ((r - retention) / slope).coerceIn(-4.0, 4.0)
+            if (!logT.isFinite()) return bisectInterval(clamped, retention)
         }
-        u = u.coerceIn(LN_MIN_T, LN_MAX_T)
-        var t = exp(u).coerceIn(MIN_T, MAX_T)
 
-        // Phase 2: bisection safeguard in log-space in case Newton has not converged
-        if (kotlin.math.abs(c.valueAndDerivative(t).first - target) > 1e-6) {
-            var lo = LN_MIN_T
-            var hi = LN_MAX_T
-            if (c.valueAndDerivative(MAX_T).first >= target) return MAX_T
-            if (c.valueAndDerivative(MIN_T).first <= target) return MIN_T
-            repeat(100) {
-                val mid = (lo + hi) / 2
-                if (c.valueAndDerivative(exp(mid)).first > target) lo = mid else hi = mid
-            }
-            t = exp((lo + hi) / 2)
+        val interval = exp(logT).coerceIn(0.0, S_MAX)
+        val reached = retrievability(clamped, interval)
+        return if (reached.isFinite() && kotlin.math.abs(reached - retention) <= NEWTON_ACCEPT_TOLERANCE) {
+            interval
+        } else {
+            bisectInterval(clamped, retention)
         }
-        return t
     }
 
-    private inner class CurveCoefficients(s: Double, sShort: Double, d: Double) {
-        val decay1 = -(w[23] * sShort.pow(w[33] - 0.3)).coerceIn(0.01, 0.95)
-        val factor1 = exp(min(ln(max(w[25], 1e-9)) / decay1, 60.0)) - 1.0
-        val a1 = factor1 / sShort
+    private fun bisectInterval(state: MemoryState, retention: Double): Double {
+        var low = 0.0
+        var high = max(max(state.longStability, state.shortStability), 1.0)
+        while (retrievability(state, high) > retention && high < S_MAX) {
+            high = min(high * 2, S_MAX)
+        }
+        repeat(BISECTION_ITERATIONS) {
+            val mid = (low + high) * 0.5
+            if (retrievability(state, mid) > retention) low = mid else high = mid
+        }
+        return ((low + high) * 0.5).coerceIn(0.0, S_MAX)
+    }
+
+    private fun clampState(state: MemoryState) = MemoryState(
+        longStability = state.longStability.coerceIn(S_MIN, S_MAX),
+        shortStability = state.shortStability.coerceIn(S_MIN, S_MAX),
+        difficulty = state.difficulty.coerceIn(D_MIN, D_MAX)
+    )
+
+    /** Rescaled retrievability and its time derivative, like jiten.moe. */
+    private fun retrievabilityAndDerivative(t: Double, state: MemoryState): Pair<Double, Double> {
+        val time = max(t, 0.0)
+        val s = max(state.longStability, S_MIN)
+        val sFast = max(state.shortStability, S_MIN)
+        val d = state.difficulty.coerceIn(D_MIN, D_MAX)
+
+        val decay1 = -(w[23] * sFast.pow(w[33] - 0.3)).coerceIn(0.01, 0.95)
+        val factor1 = exp(min(ln(w[25]) / decay1, 60.0)) - 1.0
+        val b1 = 1 + factor1 * (time / sFast)
+        val r1 = b1.pow(decay1)
+        val dr1 = decay1 * b1.pow(decay1 - 1) * factor1 / sFast
+
         val decay2 = -w[24].coerceIn(0.01, 0.95)
-        val factor2 = max(w[26], 1e-9).pow(1.0 / decay2) - 1.0
-        val a2 = factor2 * exp((d - 5.0) * (w[32] - 0.3)) / s
-        val weight1 = w[27] * sShort.pow(-w[29])
-        val weight2 = w[28] * s.pow(w[30]) * exp((d - 5.0) * (w[31] - 0.5))
+        val factor2 = w[26].pow(1 / decay2) - 1
+        val timescale = exp((d - 5) * (w[32] - 0.3))
+        val b2 = 1 + factor2 * timescale * (time / s)
+        val r2 = b2.pow(decay2)
+        val dr2 = decay2 * b2.pow(decay2 - 1) * factor2 * timescale / s
+
+        val weight1 = w[27] * sFast.pow(-w[29])
+        val weight2 = w[28] * s.pow(w[30]) * exp((d - 5) * (w[31] - 0.5))
         val weightSum = max(weight1 + weight2, 1e-9)
 
-        fun valueAndDerivative(t: Double): Pair<Double, Double> {
-            val i1 = max(a1 * t + 1.0, 1e-9)
-            val i2 = max(a2 * t + 1.0, 1e-9)
-            val r = (weight1 * i1.pow(decay1) + weight2 * i2.pow(decay2)) / weightSum
-            val dr1 = decay1 * i1.pow(decay1 - 1.0) * a1
-            val dr2 = decay2 * i2.pow(decay2 - 1.0) * a2
-            val drdt = (weight1 * dr1 + weight2 * dr2) / weightSum
-            return r to drdt
-        }
+        val retrievability = (weight1 * r1 + weight2 * r2) / weightSum
+        val derivative = (weight1 * dr1 + weight2 * dr2) / weightSum
+        return (retrievability * (1 - 2e-5) + 1e-5) to (derivative * (1 - 2e-5))
     }
 
     private fun shortComponentRecall(t: Double, sShort: Double): Double {
@@ -235,10 +255,11 @@ class Fsrs7(
         private const val SHORT_BLOCK = 15
 
         private const val MIN_T = 1.0 / 86_400.0
-        private const val MAX_T = 36_500.0
-        private val LN_MIN_T = ln(MIN_T)
-        private val LN_MAX_T = ln(MAX_T)
-        private const val NEWTON_ITERATIONS = 12
+        private const val NEWTON_ITERATIONS = 7
+        private const val BISECTION_ITERATIONS = 50
+        private const val NEWTON_ACCEPT_TOLERANCE = 1e-3
+        private const val DESIRED_RETENTION_MIN = 0.0001
+        private const val DESIRED_RETENTION_MAX = 0.9999
 
         /** Default FSRS-7 parameters (srs-benchmark models/fsrs_v7.py init_w). */
         val DEFAULT_PARAMETERS: List<Double> = listOf(

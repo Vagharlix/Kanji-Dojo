@@ -602,3 +602,37 @@ class LearnAheadSettingItem(
     }
 
 }
+
+/** A simple on/off preference shown with a switch. */
+class BooleanPreferenceSettingItem(
+    private val property: ua.syt0r.kanji.core.suspended_property.SuspendedProperty<Boolean>,
+    private val title: org.jetbrains.compose.resources.StringResource,
+    private val description: org.jetbrains.compose.resources.StringResource
+) : SettingsScreenContract.ConfigurableListItem {
+
+    private lateinit var enabled: MutableState<Boolean>
+    private lateinit var scope: CoroutineScope
+
+    override suspend fun prepare(coroutineScope: CoroutineScope) {
+        scope = coroutineScope
+        enabled = mutableStateOf(property.get())
+        property.onModified
+            .onEach { enabled.value = it }
+            .launchIn(coroutineScope)
+    }
+
+    @Composable
+    override fun content(mainNavigationState: MainNavigationState) {
+        SettingsSwitchRow(
+            title = stringResource(title),
+            message = stringResource(description),
+            isEnabled = enabled.value,
+            onToggled = {
+                val newValue = !enabled.value
+                enabled.value = newValue
+                scope.launch { property.set(newValue) }
+            }
+        )
+    }
+
+}

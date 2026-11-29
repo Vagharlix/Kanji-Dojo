@@ -20,15 +20,28 @@ class FsrsConfiguration(
     val passFailMode: Boolean,
     val learningSteps: List<Duration> = emptyList(),
     val relearningSteps: List<Duration> = emptyList(),
-    /** Anki's learn ahead limit: how early a waiting learning card may be shown */
-    val learnAheadLimit: Duration = DEFAULT_LEARN_AHEAD_MINUTES.minutes
+    /** How early a learning card may be shown (jiten.moe / Anki learn ahead limit) */
+    val learnAheadLimit: Duration = DEFAULT_LEARN_AHEAD_MINUTES.minutes,
+    /** jiten.moe "day boundary scheduling": reviews at least a day out, due for the whole day */
+    val dayBoundaryScheduling: Boolean = false,
+    /** jiten.moe load balancing: fuzzed reviews land on the least loaded day */
+    val loadBalancing: Boolean = true
 ) {
-    fun scheduler(): FsrsScheduler = DefaultFsrsScheduler(
-        fsrs = fsrs,
-        maxInterval = maxInterval,
-        learningSteps = learningSteps,
-        relearningSteps = relearningSteps
-    )
+    /** @param dayLoad reviews already scheduled per local day, used by load balancing */
+    fun scheduler(dayLoad: ((kotlinx.datetime.LocalDate) -> Int)? = null): FsrsScheduler {
+        return DefaultFsrsScheduler(
+            fsrs = fsrs,
+            maxInterval = maxInterval,
+            learningSteps = learningSteps,
+            relearningSteps = relearningSteps,
+            minimumReviewInterval = if (dayBoundaryScheduling) 1.days else Duration.ZERO,
+            fuzz = when {
+                dayLoad == null -> FsrsFuzz.None
+                loadBalancing -> FsrsFuzz.Balanced(dayLoad)
+                else -> FsrsFuzz.Random()
+            }
+        )
+    }
 }
 
 interface FsrsConfigurationRepository {
@@ -49,7 +62,9 @@ class DefaultFsrsConfigurationRepository(
         appPreferences.passFailMode.onModified.map { },
         appPreferences.fsrsLearningSteps.onModified.map { },
         appPreferences.fsrsRelearningSteps.onModified.map { },
-        appPreferences.learnAheadMinutes.onModified.map { }
+        appPreferences.learnAheadMinutes.onModified.map { },
+        appPreferences.dayBoundaryScheduling.onModified.map { },
+        appPreferences.loadBalancing.onModified.map { }
     )
 
     override suspend fun get(): FsrsConfiguration {
@@ -70,18 +85,21 @@ class DefaultFsrsConfigurationRepository(
             relearningSteps = FsrsSteps.parse(appPreferences.fsrsRelearningSteps.get()).orEmpty(),
             learnAheadLimit = appPreferences.learnAheadMinutes.get()
                 .coerceIn(0, MAX_LEARN_AHEAD_MINUTES)
-                .minutes
+                .minutes,
+            dayBoundaryScheduling = appPreferences.dayBoundaryScheduling.get(),
+            loadBalancing = appPreferences.loadBalancing.get()
         )
     }
 
 }
 
-/** Anki's defaults */
-const val DEFAULT_LEARNING_STEPS = "1m 10m"
+/** jiten.moe defaults */
+const val DEFAULT_LEARNING_STEPS = "10m"
 const val DEFAULT_RELEARNING_STEPS = "10m"
 
 const val DEFAULT_LEARN_AHEAD_MINUTES = 20
-const val MAX_LEARN_AHEAD_MINUTES = 24 * 60
+/** jiten.moe clamps the learn ahead limit to 0..120 minutes */
+const val MAX_LEARN_AHEAD_MINUTES = 120
 
 const val MIN_MAX_INTERVAL_DAYS = 1
 const val MAX_MAX_INTERVAL_DAYS = 36500
@@ -111,8 +129,16 @@ object FsrsParameters {
 
 }
 
-/** Anki-style step lists, e.g. "1m 10m 1h 1d". A number without unit means minutes. */
+/**
+ * Step lists, e.g. "1m 10m 1h". A number without unit means minutes. Same rules as
+ * jiten.moe: at most 4 steps, each from 1 minute to 12 hours, strictly increasing.
+ */
 object FsrsSteps {
+
+    const val MAX_STEPS = 4
+    private val MIN_STEP = 1.minutes
+    private val MAX_STEP = 12.hours
+
 
     private val stepRegex = Regex("""^(\d+(?:\.\d+)?)([smhd]?)$""")
 
@@ -129,8 +155,11 @@ object FsrsSteps {
                     "d" -> value.days
                     else -> value.minutes
                 }
-                if (duration < 1.seconds || duration > 365.days) return null
+                if (duration < MIN_STEP || duration > MAX_STEP) return null
                 duration
+            }
+            .takeIf { steps ->
+                steps.size <= MAX_STEPS && steps.zipWithNext().all { (a, b) -> b > a }
             }
     }
 

@@ -137,28 +137,28 @@ fun PracticeAnswerButtonsRow(
         ) {
             SrsAnswerButton(
                 label = resolveString { commonPractice.againButton },
-                interval = answers.again.srsAnswer.card.interval,
+                interval = answers.again.srsAnswer.displayInterval,
                 onClick = { onClick(answers.again) },
                 color = MaterialTheme.colorScheme.error
             )
             if (!answers.passFailMode) {
                 SrsAnswerButton(
                     label = resolveString { commonPractice.hardButton },
-                    interval = answers.hard.srsAnswer.card.interval,
+                    interval = answers.hard.srsAnswer.displayInterval,
                     onClick = { onClick(answers.hard) },
                     color = MaterialTheme.extraColorScheme.due
                 )
             }
             SrsAnswerButton(
                 label = resolveString { commonPractice.goodButton },
-                interval = answers.good.srsAnswer.card.interval,
+                interval = answers.good.srsAnswer.displayInterval,
                 onClick = { onClick(answers.good) },
                 color = MaterialTheme.extraColorScheme.success
             )
             if (!answers.passFailMode) {
                 SrsAnswerButton(
                     label = resolveString { commonPractice.easyButton },
-                    interval = answers.easy.srsAnswer.card.interval,
+                    interval = answers.easy.srsAnswer.displayInterval,
                     onClick = { onClick(answers.easy) },
                     color = MaterialTheme.extraColorScheme.new
                 )

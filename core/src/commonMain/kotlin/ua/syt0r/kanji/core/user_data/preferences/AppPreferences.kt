@@ -270,4 +270,18 @@ class AppPreferences(
         affectSync = true
     )
 
+    override val dayBoundaryScheduling: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "day_boundary_scheduling",
+        initialValue = { false },
+        affectSync = true
+    )
+
+    override val loadBalancing: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "load_balancing",
+        initialValue = { true },
+        affectSync = true
+    )
+
 }

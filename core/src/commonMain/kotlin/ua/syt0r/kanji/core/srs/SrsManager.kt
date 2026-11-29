@@ -17,7 +17,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.logger.Logger
-import ua.syt0r.kanji.core.srs.fsrs.DEFAULT_LEARN_AHEAD_MINUTES
 import ua.syt0r.kanji.core.srs.fsrs.MAX_LEARN_AHEAD_MINUTES
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -38,10 +37,10 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     private var cache: SrsDecksData<Deck, PracticeType>? = null
 
     private lateinit var cachedResetTime: LocalTime
-    private var cachedLearnAhead: Duration = DEFAULT_LEARN_AHEAD_MINUTES.minutes
+    private lateinit var cachedDueRules: SrsDueRules
 
-    // Earliest moment a waiting learning card enters the learn ahead window
-    private var nextLearningCardAvailableAt: Instant? = null
+    // Earliest moment a card that isn't due yet becomes due
+    private var nextCardDueAt: Instant? = null
     private var refreshJob: Job? = null
 
     private val srsCardComparator: Comparator<SrsCardData> =
@@ -56,7 +55,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             srsChangesFlow,
             dailyLimitManager.changesFlow,
             appPreferences.dailyResetTime.onModified,
-            appPreferences.learnAheadMinutes.onModified
+            appPreferences.learnAheadMinutes.onModified,
+            appPreferences.dayBoundaryScheduling.onModified
         )
             .onEach {
                 cache = null
@@ -92,10 +92,15 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     protected suspend fun getDecksInternal(): SrsDecksData<Deck, PracticeType> {
         cache?.let { return it }
         cachedResetTime = appPreferences.dailyResetTime.get()
-        cachedLearnAhead = appPreferences.learnAheadMinutes.get()
-            .coerceIn(0, MAX_LEARN_AHEAD_MINUTES)
-            .minutes
-        nextLearningCardAvailableAt = null
+        cachedDueRules = SrsDueRules.create(
+            now = timeUtils.now(),
+            learnAhead = appPreferences.learnAheadMinutes.get()
+                .coerceIn(0, MAX_LEARN_AHEAD_MINUTES)
+                .minutes,
+            dayBoundaryScheduling = appPreferences.dayBoundaryScheduling.get(),
+            dailyResetTime = cachedResetTime
+        )
+        nextCardDueAt = null
 
         val deckDescriptors: List<SrsDeckDescriptor<ItemType, PracticeType>>
 
@@ -156,14 +161,14 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             uniqueCardsCount = decks.flatMap { it.items }.distinct().size
         ).also {
             cache = it
-            scheduleRefreshForWaitingLearningCards()
+            scheduleRefreshForCardsBecomingDue()
         }
     }
 
-    /** Learning cards become due during the day: refresh the counts when that happens. */
-    private fun scheduleRefreshForWaitingLearningCards() {
+    /** Cards become due at their exact due time: refresh the counts when that happens. */
+    private fun scheduleRefreshForCardsBecomingDue() {
         refreshJob?.cancel()
-        val refreshAt = nextLearningCardAvailableAt ?: return
+        val refreshAt = nextCardDueAt ?: return
         refreshJob = coroutineScope.launch {
             delay((refreshAt - timeUtils.now()).coerceAtLeast(Duration.ZERO))
             cache = null
@@ -180,25 +185,14 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         }
     }
 
+    /** Due like on jiten.moe, see [SrsDueRules]. */
     protected fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {
-        val expectedReviewTime = srsCard?.run { lastReview?.plus(interval) }
-        val expectedReviewDate = expectedReviewTime?.toSrsDate()
-        val now = timeUtils.now()
-        val currentDate = now.toSrsDate()
-        val isWaitingLearningCard = srsCard != null &&
-                AnkiQueueOrder.isWaiting(srsCard, now, cachedLearnAhead)
-        if (isWaitingLearningCard) {
-            // Like Anki: a learning card counts as due once it's within the learn ahead limit
-            val availableAt = AnkiQueueOrder.intradayDue(srsCard!!)!! - cachedLearnAhead
-            nextLearningCardAvailableAt = nextLearningCardAvailableAt
-                ?.let { minOf(it, availableAt) } ?: availableAt
+        if (srsCard?.expectedReview == null) return SrsItemStatus.New
+        if (cachedDueRules.isDue(srsCard)) return SrsItemStatus.Review
+        cachedDueRules.becomesDueAt(srsCard)?.let { at ->
+            nextCardDueAt = nextCardDueAt?.let { minOf(it, at) } ?: at
         }
-        return when {
-            expectedReviewDate == null -> SrsItemStatus.New
-            isWaitingLearningCard -> SrsItemStatus.Done
-            expectedReviewDate > currentDate -> SrsItemStatus.Done
-            else -> SrsItemStatus.Review
-        }
+        return SrsItemStatus.Done
     }
 
     protected fun PracticeTypeDeckData<ItemType>.toProgress(

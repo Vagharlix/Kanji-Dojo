@@ -67,7 +67,9 @@ enum class SrsItemStatus { New, Done, Review }
 
 data class SrsAnswer(
     val grade: Int,
-    val card: SrsCard
+    val card: SrsCard,
+    /** Interval shown on the button, before fuzz (like jiten.moe) */
+    val displayInterval: kotlin.time.Duration = card.interval
 )
 
 data class SrsAnswers(

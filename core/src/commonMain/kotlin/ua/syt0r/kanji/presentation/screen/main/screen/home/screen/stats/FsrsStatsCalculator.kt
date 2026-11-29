@@ -12,6 +12,7 @@ import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.core.srs.fsrs.Fsrs7
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus
 import ua.syt0r.kanji.core.srs.fsrs.FsrsHistoryReplay
 import ua.syt0r.kanji.core.srs.fsrs.FsrsReviewLog
 import ua.syt0r.kanji.core.srs.fsrs.retrievability
@@ -145,10 +146,17 @@ class FsrsStatsCalculator(
             fsrs.retrievability(params, input.now).coerceIn(0.0, 1.0)
         }
 
+        // Learning by state: review intervals can be shorter than a day with FSRS-7
+        fun FsrsCard.isLearning() = status == FsrsCardStatus.Learning ||
+                status == FsrsCardStatus.Relearning
         val cardCounts = CardCounts(
-            learning = reviewedCards.count { (card, _) -> card.interval < 1.days },
-            young = reviewedCards.count { (card, _) -> card.interval >= 1.days && card.interval < MATURE_DAYS.days },
-            mature = reviewedCards.count { (card, _) -> card.interval >= MATURE_DAYS.days }
+            learning = reviewedCards.count { (card, _) -> card.isLearning() },
+            young = reviewedCards.count { (card, _) ->
+                !card.isLearning() && card.interval < MATURE_DAYS.days
+            },
+            mature = reviewedCards.count { (card, _) ->
+                !card.isLearning() && card.interval >= MATURE_DAYS.days
+            }
         )
 
         var overdue = 0

@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.debounceFirst
-import ua.syt0r.kanji.core.srs.AnkiQueueOrder
 import ua.syt0r.kanji.core.srs.SrsAnswers
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -150,7 +149,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val reviewDuration = instant - currentReviewStartInstant
 
         if (answer.srsAnswer.card.interval < 1.days) {
-            // Comes back once it's due, see AnkiQueueOrder
+            // Comes back once it's due, see SrsDueRules
             queue.add(updatedItem)
         }
 
@@ -164,7 +163,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     private suspend fun updateState() {
         val item = if (moveNextItemToFront()) queue.getOrNull(0) else null
         if (item == null) {
-            // Done; learning cards that aren't due yet come back as due later, like in Anki
+            // Done; cards that aren't due yet come back once they are, like on jiten.moe
             immediateFinish()
         } else {
             if (!item.data.isCompleted) {
@@ -184,14 +183,11 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         }
     }
 
-    /** Puts the card Anki would show next at the front, false if none can be shown now. */
+    /** Puts the card jiten.moe would show next at the front, false if none can be shown now. */
     private suspend fun moveNextItemToFront(): Boolean {
         if (queue.isEmpty()) return false
-        val index = AnkiQueueOrder.nextIndex(
-            cards = queue.map { it.srsCard },
-            now = timeUtils.now(),
-            learnAhead = srsScheduler.learnAheadLimit()
-        ) ?: return false
+        val rules = srsScheduler.dueRules(timeUtils.now())
+        val index = rules.nextIndex(queue.map { it.srsCard to (it.repeats == 0) }) ?: return false
         if (index != 0) queue.add(0, queue.removeAt(index))
         return true
     }
