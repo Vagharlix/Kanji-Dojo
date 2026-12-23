@@ -17,11 +17,15 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAn
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueProgress
+import kotlinx.datetime.Instant
 import kotlin.time.Duration
 
 sealed interface VocabPracticeQueueState {
 
     data object Loading : VocabPracticeQueueState
+
+    /** Every remaining card was answered too recently */
+    data class Waiting(val until: Instant) : VocabPracticeQueueState
 
     data class Review(
         val state: MutableVocabReviewState,

@@ -48,6 +48,7 @@ kotlin {
 
                 implementation(libs.datastore.preferences.core)
                 implementation(libs.wanakana.core)
+                implementation(libs.okio)
 
                 api(libs.ktor.client.core)
                 implementation(libs.ktor.client.cio)

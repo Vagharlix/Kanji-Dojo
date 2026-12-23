@@ -4,6 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import kotlinx.io.files.Path
+import ua.syt0r.kanji.core.srs.rwkv.RwkvDirectory
+import ua.syt0r.kanji.core.getUserDataDirectory
 import ua.syt0r.kanji.JvmMainBuildConfig
 import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
 import ua.syt0r.kanji.core.app_data.JvmAppDataDatabaseProvider
@@ -41,6 +44,10 @@ actual val platformComponentsModule: Module = module {
                 assetPath = "files/${JvmMainBuildConfig.kanaVoiceAssetName}"
             )
         )
+    }
+
+    single {
+        RwkvDirectory(Path(getUserDataDirectory().absolutePath, "rwkv"))
     }
 
     single<AppDataDatabaseProvider> {

@@ -2,9 +2,14 @@ package ua.syt0r.kanji.core.user_data.preferences
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
+import ua.syt0r.kanji.core.srs.fsrs.DEFAULT_LEARNING_STEPS
+import ua.syt0r.kanji.core.srs.fsrs.DEFAULT_LEARN_AHEAD_MINUTES
+import ua.syt0r.kanji.core.srs.fsrs.DEFAULT_RELEARNING_STEPS
+import ua.syt0r.kanji.core.srs.fsrs.MAX_MAX_INTERVAL_DAYS
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.InstantSuspendedPropertyType
+import ua.syt0r.kanji.core.suspended_property.IntSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.LocalTimeSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.StringSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
@@ -215,6 +220,139 @@ class AppPreferences(
         type = LocalTimeSuspendedPropertyType,
         key = "daily_reset_time",
         initialValue = { LocalTime(0, 0) },
+        affectSync = true
+    )
+
+    override val desiredRetentionPercent: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "fsrs_desired_retention_percent",
+        initialValue = { 90 },
+        affectSync = true
+    )
+
+    override val fsrsParameters: SuspendedProperty<String> = createProperty(
+        type = StringSuspendedPropertyType,
+        key = "fsrs_parameters",
+        initialValue = { "" },
+        affectSync = true
+    )
+
+    override val fsrsMaxIntervalDays: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "fsrs_max_interval_days",
+        initialValue = { MAX_MAX_INTERVAL_DAYS },
+        affectSync = true
+    )
+
+    override val passFailMode: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "pass_fail_mode",
+        initialValue = { false },
+        affectSync = true
+    )
+
+    override val fsrsLearningSteps: SuspendedProperty<String> = createProperty(
+        type = StringSuspendedPropertyType,
+        key = "fsrs_learning_steps",
+        initialValue = { DEFAULT_LEARNING_STEPS },
+        affectSync = true
+    )
+
+    override val fsrsRelearningSteps: SuspendedProperty<String> = createProperty(
+        type = StringSuspendedPropertyType,
+        key = "fsrs_relearning_steps",
+        initialValue = { DEFAULT_RELEARNING_STEPS },
+        affectSync = true
+    )
+
+    override val learnAheadMinutes: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "learn_ahead_minutes",
+        initialValue = { DEFAULT_LEARN_AHEAD_MINUTES },
+        affectSync = true
+    )
+
+    override val sameDayIntervals: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "same_day_intervals",
+        initialValue = { true },
+        affectSync = true
+    )
+
+    override val schedulerMode: SuspendedProperty<PreferencesSchedulerMode> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesSchedulerMode>(),
+        key = "scheduler_mode",
+        initialValue = { PreferencesSchedulerMode.Fsrs7 },
+        affectSync = true
+    )
+
+    override val instantDueDates: SuspendedProperty<PreferencesInstantDueDates> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesInstantDueDates>(),
+        key = "rwkv_instant_due_dates",
+        initialValue = { PreferencesInstantDueDates.Fsrs7 },
+        affectSync = true
+    )
+
+    override val reviewOrder: SuspendedProperty<PreferencesReviewOrder> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesReviewOrder>(),
+        key = "review_order",
+        initialValue = { PreferencesReviewOrder.DueDate },
+        affectSync = true
+    )
+
+    override val instantMinAnswersBetweenRepeats: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "rwkv_instant_min_answers_between_repeats",
+        initialValue = { 5 },
+        affectSync = true
+    )
+
+    override val instantMinSecondsBetweenRepeats: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "rwkv_instant_min_seconds_between_repeats",
+        initialValue = { 30 },
+        affectSync = true
+    )
+
+    override val instantSameDayReviews: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "rwkv_instant_same_day_reviews",
+        initialValue = { true },
+        affectSync = true
+    )
+
+    override val instantSameDayIgnoresLimit: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "rwkv_instant_same_day_ignores_limit",
+        initialValue = { false },
+        affectSync = true
+    )
+
+    override val instantMinimumReviews: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "rwkv_instant_minimum_reviews",
+        initialValue = { 0 },
+        affectSync = true
+    )
+
+    override val instantNewCardsIgnoreMinimum: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "rwkv_instant_new_cards_ignore_minimum",
+        initialValue = { false },
+        affectSync = true
+    )
+
+    override val curveOrderedAnswers: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "rwkv_curve_ordered_answers",
+        initialValue = { true },
+        affectSync = true
+    )
+
+    override val loadBalancing: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "load_balancing",
+        initialValue = { true },
         affectSync = true
     )
 

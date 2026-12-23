@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
@@ -67,6 +68,7 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
+import ua.syt0r.kanji.presentation.common.ui.RwkvStatusBanner
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
 
 private val SponsorIcon: ImageVector = Icons.Outlined.Handshake
@@ -80,6 +82,7 @@ fun HomeScreenUI(
     onTabSelected: (HomeScreenTab) -> Unit,
     onSyncButtonClick: () -> Unit,
     onSponsorButtonClick: () -> Unit,
+    onSchedulerBannerClick: () -> Unit,
     screenTabContent: @Composable () -> Unit
 ) {
 
@@ -127,7 +130,9 @@ fun HomeScreenUI(
 
             }
 
-            Surface(Modifier.weight(1f)) { screenTabContent.invoke() }
+            Surface(Modifier.weight(1f)) {
+                TabContentWithBanner(onSchedulerBannerClick, screenTabContent)
+            }
 
         }
 
@@ -188,13 +193,30 @@ fun HomeScreenUI(
                     .padding(it)
                     .consumeWindowInsets(it)
             ) {
-                screenTabContent.invoke()
+                TabContentWithBanner(onSchedulerBannerClick, screenTabContent)
             }
 
         }
 
     }
 
+}
+
+@Composable
+private fun TabContentWithBanner(
+    onBannerClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        RwkvStatusBanner(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .widthIn(max = 400.dp)
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+            onClick = onBannerClick
+        )
+        Box(Modifier.weight(1f)) { content() }
+    }
 }
 
 @Composable

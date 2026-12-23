@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
@@ -15,14 +16,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.RwkvStatusBanner
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeWaitingUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationItemsSelector
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationOption
@@ -77,10 +81,13 @@ fun VocabPracticeScreenUI(
 
     Scaffold(
         topBar = {
-            PracticeToolbar(
-                state = state.toPracticeToolbarState(),
-                onUpButtonClick = tryNavigateBack
-            )
+            Column {
+                PracticeToolbar(
+                    state = state.toPracticeToolbarState(),
+                    onUpButtonClick = tryNavigateBack
+                )
+                RwkvStatusBanner(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            }
         },
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
@@ -95,6 +102,8 @@ fun VocabPracticeScreenUI(
                 ScreenState.Loading -> {
                     FancyLoading(Modifier.fillMaxSize().wrapContentSize())
                 }
+
+                is ScreenState.Waiting -> PracticeWaitingUI(it.until)
 
                 is ScreenState.Configuration -> {
                     ScreenConfiguration(
@@ -135,6 +144,7 @@ private fun State<ScreenState>.toPracticeToolbarState(): State<PracticeToolbarSt
         derivedStateOf {
             when (val currentValue = value) {
                 ScreenState.Loading,
+                is ScreenState.Waiting,
                 is ScreenState.Summary -> PracticeToolbarState.Idle
 
                 is ScreenState.Configuration -> PracticeToolbarState.Configuration

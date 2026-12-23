@@ -76,6 +76,10 @@ class LetterPracticeViewModel(
                             _state.value = ScreenState.Loading
                         }
 
+                        is LetterPracticeQueueState.Waiting -> {
+                            _state.value = ScreenState.Waiting(it.until)
+                        }
+
                         is LetterPracticeQueueState.Review -> {
                             val reviewState = it.toScreenState()
                             _state.value = reviewState

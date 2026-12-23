@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.srs
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import kotlin.time.Duration
+import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
 
 sealed interface PracticeType {
     val srsPracticeType: SrsPracticeType
@@ -70,9 +71,16 @@ data class SrsAnswer(
     val card: SrsCard
 )
 
+fun SrsAnswer.answeredAt(time: Instant): SrsAnswer {
+    val params = card.fsrsCard.params as? FsrsCardParams.Existing ?: return this
+    return copy(card = SrsCard(card.fsrsCard.copy(params = params.copy(reviewTime = time))))
+}
+
 data class SrsAnswers(
     val again: SrsAnswer,
     val hard: SrsAnswer,
     val good: SrsAnswer,
-    val easy: SrsAnswer
+    val easy: SrsAnswer,
+    /** Only Again and Good should be offered */
+    val passFailMode: Boolean = false
 )

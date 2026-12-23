@@ -8,6 +8,8 @@ import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import kotlinx.io.files.Path
+import ua.syt0r.kanji.core.srs.rwkv.RwkvDirectory
 import ua.syt0r.kanji.IosMainBuildConfig
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.IosAppDataDatabaseProvider
@@ -58,6 +60,8 @@ actual val platformComponentsModule: Module = module {
             migrationProvider = get()
         )
     }
+
+    single { RwkvDirectory(Path(getPrivateAppDataDirPath(), "rwkv")) }
 
     factory<PlatformFileHandler> {
         IosPlatformFileHandler()

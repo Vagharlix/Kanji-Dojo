@@ -36,7 +36,8 @@ fun HomeScreen(
             val isSyncStarted = viewModel.trySync()
             if (!isSyncStarted) mainNavigationState.navigate(MainDestination.Sync)
         },
-        onSponsorButtonClick = { mainNavigationState.navigate(MainDestination.Sponsor) }
+        onSponsorButtonClick = { mainNavigationState.navigate(MainDestination.Sponsor) },
+        onSchedulerBannerClick = { mainNavigationState.navigate(MainDestination.Scheduler) }
     ) {
 
         tabContent()

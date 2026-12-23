@@ -27,6 +27,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPrac
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.scheduler.SchedulerScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisScreen
@@ -286,6 +287,18 @@ interface MainDestination {
     }
 
     @Serializable
+    object Scheduler : MainDestination {
+
+        override val analyticsName: String = "scheduler"
+
+        @Composable
+        override fun Content(state: MainNavigationState) {
+            SchedulerScreen(state)
+        }
+
+    }
+
+    @Serializable
     object TextAnalysis : MainDestination {
 
         override val analyticsName: String = "text_analysis"
@@ -370,6 +383,7 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.Credits.configuration(),
     MainDestination.Sponsor.configuration(),
     MainDestination.DailyLimit.configuration(),
+    MainDestination.Scheduler.configuration(),
     MainDestination.Sync.configuration(),
     MainDestination.TextAnalysis.configuration(),
     MainDestination.VocabCard::class.configuration(),

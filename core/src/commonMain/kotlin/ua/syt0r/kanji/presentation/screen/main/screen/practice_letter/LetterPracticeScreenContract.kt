@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -46,6 +47,8 @@ interface LetterPracticeScreenContract {
     sealed interface ScreenState {
 
         object Loading : ScreenState
+
+        data class Waiting(val until: Instant) : ScreenState
 
         data class Configuring(
             val configuration: LetterPracticeConfiguration

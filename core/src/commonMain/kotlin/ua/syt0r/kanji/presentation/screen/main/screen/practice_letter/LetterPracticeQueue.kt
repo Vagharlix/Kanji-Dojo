@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
@@ -86,6 +87,10 @@ class DefaultLetterPracticeQueue(
 
             else -> error("Unsupported")
         }
+    }
+
+    override fun getWaitingState(until: Instant): LetterPracticeQueueState {
+        return LetterPracticeQueueState.Waiting(until)
     }
 
     override fun getLoadingState(): LetterPracticeQueueState {

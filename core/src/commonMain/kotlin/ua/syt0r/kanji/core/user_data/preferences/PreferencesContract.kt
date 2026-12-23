@@ -54,6 +54,62 @@ interface PreferencesContract {
         val vocabDashboardSortByTime: SuspendedProperty<Boolean>
 
         val dailyResetTime: SuspendedProperty<LocalTime>
+
+        /** FSRS desired retention, in percent (70..99) */
+        val desiredRetentionPercent: SuspendedProperty<Int>
+
+        /** Custom FSRS-7 parameters, comma separated. Empty means default parameters */
+        val fsrsParameters: SuspendedProperty<String>
+
+        /** Maximum review interval in days */
+        val fsrsMaxIntervalDays: SuspendedProperty<Int>
+
+        /** Show only Again and Good answer buttons */
+        val passFailMode: SuspendedProperty<Boolean>
+
+        /** Learning steps, e.g. "1m 10m". Empty: straight to day-based reviews */
+        val fsrsLearningSteps: SuspendedProperty<String>
+
+        /** Relearning steps, e.g. "10m". Empty: straight to day-based reviews */
+        val fsrsRelearningSteps: SuspendedProperty<String>
+
+        /** Learn ahead limit in minutes */
+        val learnAheadMinutes: SuspendedProperty<Int>
+
+        /** Lets cards come back on the same day when the model asks for less than 12 hours */
+        val sameDayIntervals: SuspendedProperty<Boolean>
+
+        /** Moves reviews to quiet days, close to their ideal date */
+        val loadBalancing: SuspendedProperty<Boolean>
+
+        /** What decides which cards to review and when */
+        val schedulerMode: SuspendedProperty<PreferencesSchedulerMode>
+
+        /** What calculates the dates saved on cards while RWKV-Instant is used */
+        val instantDueDates: SuspendedProperty<PreferencesInstantDueDates>
+
+        val reviewOrder: SuspendedProperty<PreferencesReviewOrder>
+
+        /** RWKV-Instant: other answers needed before a card can be shown again */
+        val instantMinAnswersBetweenRepeats: SuspendedProperty<Int>
+
+        /** RWKV-Instant: seconds needed before a card can be shown again */
+        val instantMinSecondsBetweenRepeats: SuspendedProperty<Int>
+
+        /** RWKV-Instant: lets cards come back on the day they were answered */
+        val instantSameDayReviews: SuspendedProperty<Boolean>
+
+        /** RWKV-Instant: cards that come back on the same day aren't limited */
+        val instantSameDayIgnoresLimit: SuspendedProperty<Boolean>
+
+        /** RWKV-Instant: reviews to do each day even if fewer cards are due, 0 to disable */
+        val instantMinimumReviews: SuspendedProperty<Int>
+
+        /** RWKV-Instant: shows new cards before reviews that only reach the minimum */
+        val instantNewCardsIgnoreMinimum: SuspendedProperty<Boolean>
+
+        /** RWKV-Curve: a better answer never gets a shorter interval */
+        val curveOrderedAnswers: SuspendedProperty<Boolean>
     }
 
     interface PracticePreferences {
@@ -81,6 +137,9 @@ interface PreferencesContract {
 
 }
 
+enum class PreferencesSchedulerMode { Fsrs7, RwkvInstant, RwkvCurve }
+enum class PreferencesInstantDueDates { Fsrs7, RwkvCurve }
+enum class PreferencesReviewOrder { DueDate, Retrievability, Random }
 enum class PreferencesNewCardsOrder { First, Last, Mixed }
 enum class PreferencesLetterPracticeType { Writing, Reading }
 enum class PreferencesLetterSortOption { AddOrder, Frequency, Name, ReviewTime }
