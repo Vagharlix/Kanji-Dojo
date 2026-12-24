@@ -88,7 +88,7 @@ object AndroidBackupScreenContent : BackupScreenContract.Content {
 
 class AndroidBackupScreenViewModel(
     private val viewModelScope: CoroutineScope,
-    private val backupManager: BackupManager
+    private val backupManager: BackupManager,
 ) {
 
     private val screenStateFlow = MutableStateFlow<ScreenState>(ScreenState.Idle)
