@@ -18,12 +18,6 @@ fun SettingsScreen(
         onBackupButtonClick = {
             mainNavigationState.navigate(MainDestination.Backup)
         },
-        onAccountButtonClick = {
-            mainNavigationState.navigate(MainDestination.Account())
-        },
-        onSyncButtonClick = {
-            mainNavigationState.navigate(MainDestination.Sync)
-        },
         onFeedbackButtonClick = {
             mainNavigationState.navigate(MainDestination.Feedback(FeedbackTopic.General))
         },

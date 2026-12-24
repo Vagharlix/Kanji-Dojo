@@ -52,11 +52,8 @@ import coil3.PlatformContext
 import coil3.compose.asPainter
 import coil3.executeBlocking
 import coil3.request.ImageRequest
-import io.mockk.every
-import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import media.Res
 import media.kanji_dojo_icon
@@ -66,12 +63,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.junit.BeforeClass
 import org.koin.compose.koinInject
 import org.koin.core.context.startKoin
-import org.koin.dsl.module
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.formattedVocabReading
-import ua.syt0r.kanji.core.sync.SyncFeatureState
-import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.di.appModules
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.kanji.StrokeWidth
@@ -88,14 +82,7 @@ class VideoTests {
         @BeforeClass
         @JvmStatic
         fun setup() {
-            val testModule = module {
-                single<SyncManager> {
-                    mockk {
-                        every { state } returns MutableStateFlow(SyncFeatureState.Disabled)
-                    }
-                }
-            }
-            startKoin { modules(appModules.plus(testModule)) }
+            startKoin { modules(appModules) }
         }
 
     }

@@ -14,7 +14,6 @@
     <string name="dialog_cancel">キャンセル</string>
 
     <string name="vocab_card_missing_meaning">[意味なし]</string>
-    <string name="error_unknown">不明なエラー</string>
 
     <string name="update_snackbar_title">アプリが更新されました</string>
     <string name="update_snackbar_action">変更点</string>
@@ -30,7 +29,6 @@
     <string name="general_dashboard_study_target_no_decks">デッキなし。作成へ</string>
     <string name="general_dashboard_study_target_nothing_left">今日はもう学習することがなし</string>
 
-    <string name="general_dashboard_text_analysis">テキスト分析</string>
     <string name="general_dashboard_social">ソーシャル</string>
     <string name="general_dashboard_downloads">ダウンロード</string>
     <string name="general_dashboard_tutorial">チュートリアル</string>

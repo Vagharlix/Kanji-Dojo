@@ -17,14 +17,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.readUserVersion
-import ua.syt0r.kanji.core.user_data.database.use_case.UpdateLocalDataTimestampUseCase
 import ua.syt0r.kanji.core.userdata.db.UserDataQueries
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultUserDataDatabaseManager(
     private val databasePlatformHandler: UserDataDatabaseContract.PlatformHandler,
-    private val updateLocalDataTimestampUseCase: UpdateLocalDataTimestampUseCase,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : UserDataDatabaseContract.Manager {
 
@@ -102,7 +100,6 @@ class DefaultUserDataDatabaseManager(
             val queries = database.userDataQueries
             queries.transactionWithResult { block(queries) }
         }
-        if (isWritingChanges) updateLocalDataTimestampUseCase()
         Logger.d("<< transaction isWritingChanges[$isWritingChanges]")
         return result
     }

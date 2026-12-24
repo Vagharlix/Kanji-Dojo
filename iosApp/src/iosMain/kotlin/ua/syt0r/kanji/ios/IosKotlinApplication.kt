@@ -1,8 +1,6 @@
 package ua.syt0r.kanji.ios
 
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import ua.syt0r.kanji.PlatformFeature
@@ -12,7 +10,6 @@ import ua.syt0r.kanji.core.logger.NativeLogger
 import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.core.tts.KanaVoiceData
 import ua.syt0r.kanji.di.appModules
-import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
 import ua.syt0r.kanji.presentation.screen.main.screen.credits.GetCreditLibrariesUseCase
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -26,9 +23,7 @@ class IosKotlinApplication(
     japaneseUtils: JapaneseUtils,
     kanaTtsManagerProvider: (KanaVoiceData) -> KanaTtsManager,
     backupArchiveHandlerProvider: () -> BaseIosBackupArchiveHandler
-) : KoinComponent {
-
-    private val deepLinkHandler: DeepLinkHandler by inject()
+) {
 
     init {
 
@@ -53,10 +48,6 @@ class IosKotlinApplication(
 
         startKoin { modules(koinModules) }
 
-    }
-
-    fun notifyDeepLink(url: String) {
-        deepLinkHandler.notifyDeepLink(url)
     }
 
 }

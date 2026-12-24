@@ -15,10 +15,6 @@ import ua.syt0r.kanji.core.review.PlayServicesReviewManager
 import ua.syt0r.kanji.core.review.ReviewEligibilityUseCase
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.GooglePlayLetterPracticeScreenContent
-import ua.syt0r.kanji.presentation.screen.main.screen.account.AccountScreenContract
-import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenContent
-import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenContract
-import ua.syt0r.kanji.presentation.screen.main.screen.account.GooglePlayAccountScreenViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.AndroidReminderSettingListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.settingItemsQualifier
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
@@ -85,17 +81,6 @@ val flavorModule = module {
             billingManager = get(),
             sendSponsorResultsUseCase = get(),
             analyticsManager = get()
-        )
-    }
-
-    single<AccountScreenContract.Content> { GooglePlayAccountScreenContent }
-
-    multiplatformViewModel<GooglePlayAccountScreenContract.ViewModel> {
-        GooglePlayAccountScreenViewModel(
-            viewModelScope = it.component1(),
-            accountManager = get(),
-            billingManager = get(),
-            networkApi = get()
         )
     }
 

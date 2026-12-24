@@ -117,14 +117,12 @@ class StudyDataTest {
             dataStore = PreferenceDataStoreFactory.create(scope = scope) {
                 File(directory, "test.preferences_pb")
             },
-            timeUtils = clock,
             migrationManager = object : UserPreferencesMigrationManager {
                 override suspend fun migrate() = Unit
-            },
-            coroutineScope = scope
+            }
         )
         val preferences = preferencesManager.appPreferences
-        val backup = DefaultPreferencesBackupManager(preferencesManager, preferencesManager, clock)
+        val backup = DefaultPreferencesBackupManager(preferencesManager, preferencesManager)
         val fsrsCards = SqlDelightFsrsCardRepository(database)
         val cards = DefaultSrsCardRepository(fsrsCards)
         val history = SqlDelightReviewHistoryRepository(database)

@@ -1,4 +1,6 @@
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,7 +27,6 @@ import ua.syt0r.kanji.core.user_data.database.migration.UserDataDatabaseMigratio
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightFsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightLetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.sqldelight.SqlDelightReviewHistoryRepository
-import ua.syt0r.kanji.core.user_data.database.use_case.DefaultUpdateLocalDataTimestampUseCase
 import ua.syt0r.kanji.core.user_data.preferences.DataStorePreferencesManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultPreferencesBackupManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
@@ -33,7 +34,6 @@ import java.io.File
 import java.lang.reflect.Proxy
 import java.sql.Connection
 import java.sql.DriverManager
-import java.util.zip.ZipFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -50,14 +50,13 @@ class ProgressSafetyTest {
     /** L'app installée sur un appareil, avec ses fichiers dans [directory]. */
     private class Device(directory: File, scope: CoroutineScope) {
         val databaseFile = File(directory, "user_data.sqlite")
-        private val dataStore = PreferenceDataStoreFactory.create(scope = scope) {
-            File(directory, "user.preferences_pb")
+        val settingsFile = File(directory, "user.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(scope = scope) {
+            settingsFile
         }
-        private val preferencesManager = DataStorePreferencesManager(
+        val preferencesManager = DataStorePreferencesManager(
             dataStore = dataStore,
-            timeUtils = DefaultTimeUtils,
-            migrationManager = DefaultUserPreferencesMigrationManager(dataStore),
-            coroutineScope = scope
+            migrationManager = DefaultUserPreferencesMigrationManager(dataStore)
         )
         val preferences = preferencesManager.appPreferences
 
@@ -73,16 +72,14 @@ class ProgressSafetyTest {
                         dataStore, noDictionary, DefaultMigrationObservable()
                     ),
                     databaseFile = databaseFile
-                ),
-                updateLocalDataTimestampUseCase =
-                    DefaultUpdateLocalDataTimestampUseCase(preferences, DefaultTimeUtils)
+                )
             )
         }
         val backup by lazy {
             DefaultBackupManager(
                 userDataDatabaseManager = database,
                 preferencesBackupManager = DefaultPreferencesBackupManager(
-                    preferencesManager, preferencesManager, DefaultTimeUtils
+                    preferencesManager, preferencesManager
                 ),
                 archiveHandler = JvmBackupArchiveHandler(),
                 restoreCompletionNotifier = BackupRestoreObservable()
@@ -233,19 +230,21 @@ class ProgressSafetyTest {
         }
     }
 
-    /** Une sauvegarde se partage, elle ne doit pas donner accès au compte. */
+    /** Android copie le fichier des réglages dans le cloud : il ne doit plus contenir de jeton. */
     @Test
-    fun backupHasNoAccountTokens() = test {
-        val phone = originalApp("phone").apply { open() }
-        phone.preferences.refreshToken.set("secret-refresh")
-        phone.preferences.idToken.set("secret-id")
-        phone.backup.backupTo(PlatformFile(archive))
-        ZipFile(archive).use { zip ->
-            zip.entries().asSequence().forEach { entry ->
-                val content = zip.getInputStream(entry).readBytes().decodeToString()
-                assertFalse("secret-" in content, entry.name)
-            }
+    fun accountTokensAreErased() = test {
+        val phone = device("phone")
+        phone.preferences.fsrsLearningSteps.set("5m")
+        phone.dataStore.edit {
+            it[stringPreferencesKey("refresh_token")] = "secret-refresh"
+            it[stringPreferencesKey("id_token")] = "secret-id"
         }
+        assertTrue("secret-" in phone.settingsFile.readBytes().decodeToString())
+
+        phone.preferencesManager.migrate()
+
+        assertFalse("secret-" in phone.settingsFile.readBytes().decodeToString())
+        assertEquals("5m", phone.preferences.fsrsLearningSteps.get())
     }
 
 }
