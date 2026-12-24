@@ -28,12 +28,8 @@
     <string name="general_dashboard_study_target_no_decks">No decks. Click to create</string>
     <string name="general_dashboard_study_target_nothing_left">Nothing left to study today</string>
 
-    <string name="general_dashboard_social">Social</string>
     <string name="general_dashboard_downloads">Downloads</string>
     <string name="general_dashboard_tutorial">Tutorial</string>
-
-    <string name="social_discord">Discord</string>
-    <string name="social_youtube">YouTube</string>
 
     <string name="setting_daily_reset_time_item">Daily Reset Time</string>
     <string name="setting_desired_retention_item">Desired Retention</string>

@@ -32,8 +32,7 @@ fun GeneralDashboardScreen(
         },
         navigateToLetterPractice = { mainNavigationState.navigate(it) },
         navigateToVocabPractice = { mainNavigationState.navigate(it) },
-        downloadsClick = { uriHandler.openUri(ProjectLinks.LATEST_VERSION) },
-        socialClick = { uriHandler.openUri(it.url) }
+        downloadsClick = { uriHandler.openUri(ProjectLinks.LATEST_VERSION) }
     )
 
 }
