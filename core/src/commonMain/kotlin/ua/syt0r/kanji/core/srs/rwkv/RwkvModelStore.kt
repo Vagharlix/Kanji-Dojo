@@ -11,6 +11,7 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 import okio.ByteString.Companion.toByteString
+import ua.syt0r.kanji.core.file.replaceFile
 
 /** Private folder of the app for the model files and what is computed from them. */
 class RwkvDirectory(val path: Path) {
@@ -27,12 +28,7 @@ class RwkvDirectory(val path: Path) {
 
     fun delete(file: Path) = SystemFileSystem.delete(file, mustExist = false)
 
-    /** Replaces the file at once, so that it's never left half written. */
-    fun write(name: String, block: (kotlinx.io.Sink) -> Unit) {
-        val temporary = file("$name.tmp")
-        SystemFileSystem.sink(temporary).buffered().use(block)
-        SystemFileSystem.atomicMove(temporary, file(name))
-    }
+    fun write(name: String, block: (kotlinx.io.Sink) -> Unit) = replaceFile(file(name), block)
 
 }
 

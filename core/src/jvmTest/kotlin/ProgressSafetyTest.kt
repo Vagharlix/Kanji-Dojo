@@ -221,8 +221,10 @@ class ProgressSafetyTest {
         val before = phone.progress()
         val memory = phone.rows("SELECT * FROM fsrs_card ORDER BY 1, 2")
 
-        listOf(0.5, 0.7).forEach { kept ->
-            archive.writeBytes(bytes.copyOf((bytes.size * kept).toInt()))
+        val cut = bytes.copyOf(bytes.size / 2)
+        val altered = bytes.copyOf().also { it[bytes.size / 2] = (it[bytes.size / 2] + 1).toByte() }
+        listOf(cut, altered).forEach {
+            archive.writeBytes(it)
             assertFails { phone.backup.restoreFrom(PlatformFile(archive)) }
             assertEquals(6, phone.open().size)
             assertEquals(before, phone.progress())

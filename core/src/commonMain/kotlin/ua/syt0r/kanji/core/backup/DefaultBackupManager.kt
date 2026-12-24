@@ -43,11 +43,11 @@ class DefaultBackupManager(
 
     override suspend fun restoreFrom(location: PlatformFile) = withContext(dispatcher) {
         archiveHandler.readBackupZip(location) {
-            Logger.d("importing preferences")
-            preferencesBackupManager.importPreferences(jsonObject = it.preferences)
+            // La base d'abord : si le fichier est abîmé, les réglages ne changent pas non plus
             Logger.d("replaceDatabase")
             userDataDatabaseManager.replaceDatabase(it.databaseReadChannel)
-            Logger.d("replaceDatabase completed")
+            Logger.d("importing preferences")
+            preferencesBackupManager.importPreferences(jsonObject = it.preferences)
         }
         restoreCompletionNotifier.notify()
         Logger.d("restoreCompletionNotifier notified")

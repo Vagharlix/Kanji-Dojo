@@ -54,6 +54,10 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
             json.decodeFromStream(this)
         }
 
+        // Lecture complète avant de remplacer quoi que ce soit : ByteReadChannel prend un fichier
+        // coupé pour un fichier terminé, ZipInputStream lève une erreur et contrôle la somme
+        file.withZipEntry(backupInfo.userDatabaseFileName) { skip(Long.MAX_VALUE) }
+
         file.withZipEntry(backupInfo.userDatabaseFileName) {
             val backupArchiveData = BackupArchiveData(
                 backupInfo,
