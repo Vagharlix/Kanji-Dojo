@@ -1,0 +1,53 @@
+# Ferme une nouvelle issue dont une section du modèle manque ou est vide
+# (.github/scripts/issue-template.mjs), et teste ce script quand il change.
+# GitHub lit ce fichier sur main pour les issues : un changement n'agit qu'à la version suivante.
+name: Issue template
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    paths:
+      - .github/scripts/**
+      - .github/ISSUE_TEMPLATE/**
+      - .github/workflows/issue-template.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Issue bot tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - run: node --test .github/scripts/*.test.mjs
+
+  enforce:
+    name: Close incomplete issues
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { enforce } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/issue-template.mjs`)
+            await enforce({ github, context })
