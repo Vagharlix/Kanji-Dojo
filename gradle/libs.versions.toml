@@ -1,37 +1,37 @@
 [versions]
 
-kotlin = "2.0.21"
-kotlinx-serialization = "1.8.0"
-kotlinx-datetime = "0.6.1"
-compose = "1.8.2"
+kotlin = "2.5.0"
+kotlinx-serialization = "1.13.0"
+kotlinx-datetime = "0.9.0"
+compose = "1.13.0"
 
-koin = "4.0.0"
-ktor = "3.1.2"
-sqldelight = "2.0.2"
+koin = "4.2.2"
+ktor = "3.6.3"
+sqldelight = "2.4.1"
 wanakana-core = "1.1.1"
 aboutlibraries = "12.0.0"
 reorderable = "2.4.3"
-coil = "3.2.0"
+coil = "3.7.0"
 
-core-ktx = "1.13.1"
-appcompat = "1.7.0"
+core-ktx = "1.20.0"
+appcompat = "1.8.0"
 lifecycle = "2.8.7"
-navigation-compose = "2.8.5"
+navigation-compose = "2.10.2"
 activity-compose = "1.9.3"
-work-runtime-ktx = "2.9.1"
+work-runtime-ktx = "2.12.0"
 datastore-preferences-core = "1.1.1"
 datastore-preferences = "1.1.1"
-okio = "3.4.0"
+okio = "3.18.2"
 media3-exoplayer = "1.4.1"
 
 firebase = "33.7.0"
 billing = "7.1.1"
-review-ktx = "2.0.1"
+review-ktx = "2.0.2"
 
 build-config = "5.4.0"
 
-javacv-platform = "1.5.11"
-mockk = "1.13.16"
+javacv-platform = "1.5.14"
+mockk = "1.14.13"
 
 [plugins]
 build-config = { id = "com.github.gmazzo.buildconfig", version.ref="build-config" }
