@@ -16,8 +16,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -182,21 +180,6 @@ fun ButtonDefaults.neutralTextButtonColors(): ButtonColors {
             contentColor = onSurface
         )
     }
-}
-
-
-@Composable
-fun TextFieldDefaults.neutralColors(): TextFieldColors = MaterialTheme.colorScheme.run {
-    val labelColor = onSurface.copy(alpha = 0.4f)
-    colors(
-        unfocusedIndicatorColor = Color.Transparent,
-        focusedIndicatorColor = Color.Transparent,
-        disabledIndicatorColor = Color.Transparent,
-        unfocusedLabelColor = labelColor,
-        focusedLabelColor = labelColor,
-        disabledLabelColor = labelColor,
-        cursorColor = onSurface
-    )
 }
 
 @Composable
