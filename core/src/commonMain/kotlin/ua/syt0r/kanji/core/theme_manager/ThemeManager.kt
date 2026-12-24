@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.theme_manager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -60,8 +59,4 @@ open class ThemeManager(
     val isAmoledTheme: Boolean
         get() = currentTheme.value == PreferencesTheme.Amoled
 
-}
-
-val LocalThemeManager = compositionLocalOf<ThemeManager> {
-    throw IllegalStateException("ThemeManager is not initialized")
 }

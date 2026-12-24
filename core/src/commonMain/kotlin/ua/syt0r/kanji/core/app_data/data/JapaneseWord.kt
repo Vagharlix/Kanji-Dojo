@@ -11,12 +11,6 @@ data class VocabReading(
 )
 
 @Serializable
-data class VocabSense(
-    val glossary: List<String>,
-    val partOfSpeechList: List<String>
-)
-
-@Serializable
 data class JapaneseWord(
     val id: Long,
     val reading: VocabReading,

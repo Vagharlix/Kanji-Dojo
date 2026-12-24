@@ -32,9 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.ktor.http.URLProtocol
-import io.ktor.http.appendPathSegments
-import io.ktor.http.buildUrl
 import org.jetbrains.compose.resources.painterResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.baseline_open_in_new_24

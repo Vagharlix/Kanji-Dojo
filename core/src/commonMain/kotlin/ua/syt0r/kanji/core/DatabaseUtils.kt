@@ -19,7 +19,3 @@ suspend fun SqlDriver.readUserVersion(): Long {
     )
     return queryResult.value.also { Logger.d("db version = $it") }
 }
-
-suspend fun SqlDriver.setUserVersion(version: Long) {
-    execute(null, "PRAGMA user_version = $version;", 0).await()
-}

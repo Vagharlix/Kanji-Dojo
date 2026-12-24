@@ -94,7 +94,7 @@ sealed interface DeckLimit {
         val limitsMap: Map<out PracticeType, PracticeLimit>
     ) : EnabledDeckLimit {
         override fun getLimit(practiceType: PracticeType): PracticeLimit {
-            return limitsMap[practiceType]!!
+            return limitsMap[practiceType] ?: error("No limit for $practiceType")
         }
     }
 

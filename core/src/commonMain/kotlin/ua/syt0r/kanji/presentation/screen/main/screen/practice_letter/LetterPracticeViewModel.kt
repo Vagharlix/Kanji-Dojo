@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.core.tts.KanaTtsManager
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -37,7 +36,6 @@ class LetterPracticeViewModel(
     private val getQueueDataUseCase: GetLetterPracticeQueueDataUseCase,
     private val practiceQueue: LetterPracticeQueue,
     private val getReviewStateUseCase: GetLetterPracticeReviewStateUseCase,
-    private val analyticsManager: AnalyticsManager,
     private val kanaTtsManager: KanaTtsManager
 ) : LetterPracticeScreenContract.ViewModel {
 
@@ -96,8 +94,6 @@ class LetterPracticeViewModel(
                 }
                 .launchIn(this)
         }
-
-        reportConfiguration(configurationState)
     }
 
     override fun submitAnswer(answer: PracticeAnswer) {
@@ -110,13 +106,6 @@ class LetterPracticeViewModel(
 
     override fun finishPractice() {
         practiceQueue.immediateFinish()
-    }
-
-    private fun reportConfiguration(state: ScreenState.Configuring) {
-        analyticsManager.sendEvent("letter_practice_configuration") {
-            put("practice_type", configuration.practiceType.dataType.srsPracticeType.value)
-            put("list_size", state.configuration.selectorState.selectedCountIntState.value)
-        }
     }
 
     private fun LetterPracticeQueueState.Review.toScreenState(): ScreenState.Review {

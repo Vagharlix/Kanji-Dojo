@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
@@ -26,8 +25,7 @@ class VocabPracticeViewModel(
     private val viewModelScope: CoroutineScope,
     private val practicePreferences: PreferencesContract.PracticePreferences,
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
-    private val practiceQueue: VocabPracticeQueue,
-    private val analyticsManager: AnalyticsManager
+    private val practiceQueue: VocabPracticeQueue
 ) : VocabPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: VocabPracticeScreenConfiguration
@@ -93,9 +91,6 @@ class VocabPracticeViewModel(
                 .onEach { applyToScreenState(it) }
                 .launchIn(viewModelScope)
 
-            analyticsManager.sendEvent("vocab_practice_configuration") {
-                put("practice_type", configuration.practiceType.dataType.srsPracticeType.value)
-            }
         }
     }
 

@@ -22,7 +22,6 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.srs.DailyLimitConfiguration
 import ua.syt0r.kanji.core.srs.DefaultDailyLimitManager
@@ -321,18 +320,9 @@ class StudyDataTest {
         override val nextInterval: Duration
     ) : PracticeSummaryItem
 
-    private object NoAnalytics : AnalyticsManager {
-        override fun setAnalyticsEnabled(enabled: Boolean) = Unit
-        override fun setScreen(screenName: String) = Unit
-        override fun sendEvent(
-            eventName: String,
-            parametersBuilder: MutableMap<String, Any>.() -> Unit
-        ) = Unit
-    }
-
     private class TestQueue(setup: Setup) :
         BasePracticeQueue<QueueState, SrsCardKey, TestItem, TestSummary>(
-            setup.scope, setup.clock, setup.scheduler, setup.cards, setup.history, NoAnalytics
+            setup.scope, setup.clock, setup.scheduler, setup.cards, setup.history
         ) {
         override suspend fun SrsCardKey.toQueueItem() =
             TestItem(this, srsCardRepository.get(this) ?: srsScheduler.newCard())

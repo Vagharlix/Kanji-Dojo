@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.suspended_property
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.KSerializer
@@ -11,7 +10,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
-import kotlinx.serialization.json.long
 import kotlinx.serialization.serializer
 
 sealed interface SuspendedPropertyType<ExposedType, BackingType> {
@@ -57,12 +55,6 @@ object IntSuspendedPropertyType : SuspendedPropertyType.Raw<Int> {
     override fun createKey(key: String) = intPreferencesKey(key)
     override fun backup(value: Int): JsonPrimitive = JsonPrimitive(value)
     override fun restore(value: JsonPrimitive): Int = value.int
-}
-
-object LongSuspendedPropertyType : SuspendedPropertyType.Raw<Long> {
-    override fun createKey(key: String) = longPreferencesKey(key)
-    override fun backup(value: Long): JsonPrimitive = JsonPrimitive(value)
-    override fun restore(value: JsonPrimitive): Long = value.long
 }
 
 object StringSuspendedPropertyType : SuspendedPropertyType.Raw<String> {

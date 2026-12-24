@@ -14,17 +14,6 @@ private val urlSpanBuilder: (Color) -> SpanStyle = {
 }
 
 @OptIn(ExperimentalTextApi::class)
-fun AnnotatedString.Builder.addClickableUrl(
-    url: String,
-    color: Color,
-    startPosition: Int,
-    endPosition: Int,
-) {
-    addStyle(urlSpanBuilder(color), startPosition, endPosition)
-    addUrlAnnotation(urlAnnotation = UrlAnnotation(url), startPosition, endPosition)
-}
-
-@OptIn(ExperimentalTextApi::class)
 fun AnnotatedString.Builder.withClickableUrl(
     url: String,
     color: Color,

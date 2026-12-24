@@ -8,7 +8,6 @@ interface PreferencesContract {
 
     interface AppPreferences {
 
-        val analyticsEnabled: SuspendedProperty<Boolean>
 
         val practiceType: SuspendedProperty<PreferencesLetterPracticeType>
         val filterNew: SuspendedProperty<Boolean>

@@ -1,6 +1,5 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard
 
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import ua.syt0r.kanji.Res
@@ -75,11 +74,6 @@ enum class StudyTarget(
     )
 
 }
-
-data class StreakCalendarItem(
-    val date: LocalDate,
-    val anyReviews: Boolean
-)
 
 data class GeneralDashboardStats(
     val currentStreak: Int,

@@ -28,10 +28,10 @@ Unit tests and desktop build:
 ./gradlew :core:jvmTest :desktopApp:assemble
 ```
 
-APK, in `app/build/outputs/apk/fdroid/release/`:
+APK, in `app/build/outputs/apk/release/`:
 
 ```bash
-./gradlew :app:assembleFdroidRelease
+./gradlew :app:assembleRelease
 ```
 
 It is signed with the debug key of your computer, so it can't update an app installed from GitHub.

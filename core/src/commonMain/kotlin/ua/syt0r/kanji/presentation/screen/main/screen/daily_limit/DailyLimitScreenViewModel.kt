@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.srs.DailyLimitConfiguration
 import ua.syt0r.kanji.core.srs.DailyLimitManager
 import ua.syt0r.kanji.core.srs.LetterPracticeType
@@ -17,8 +16,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.daily_limit.DailyLimitScre
 
 class DailyLimitScreenViewModel(
     private val viewModelScope: CoroutineScope,
-    private val dailyLimitManager: DailyLimitManager,
-    private val analyticsManager: AnalyticsManager
+    private val dailyLimitManager: DailyLimitManager
 ) : DailyLimitScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)

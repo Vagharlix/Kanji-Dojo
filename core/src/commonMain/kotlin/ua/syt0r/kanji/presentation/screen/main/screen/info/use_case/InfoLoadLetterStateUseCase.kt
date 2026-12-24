@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info.use_case
 
 import kotlinx.coroutines.CoroutineScope
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.CharacterRadical
@@ -10,6 +9,7 @@ import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.getKanaInfo
 import ua.syt0r.kanji.core.japanese.isKana
+import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.paginateable
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalDetails
@@ -22,8 +22,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
 
 class InfoLoadLetterStateUseCase(
     private val appDataRepository: AppDataRepository,
-    private val characterClassifier: CharacterClassifier,
-    private val analyticsManager: AnalyticsManager
+    private val characterClassifier: CharacterClassifier
 ) : InfoScreenContract.LoadLetterStateUseCase {
 
     companion object {
@@ -42,9 +41,7 @@ class InfoLoadLetterStateUseCase(
             }
             ScreenState.Loaded.Letter(data)
         }.getOrElse {
-            analyticsManager.sendEvent("kanji_info_loading_error") {
-                put("message", it.message ?: "No message")
-            }
+            Logger.d("Letter info loading failed: $it")
             ScreenState.NoData(InfoScreenData.Letter(character))
         }
     }

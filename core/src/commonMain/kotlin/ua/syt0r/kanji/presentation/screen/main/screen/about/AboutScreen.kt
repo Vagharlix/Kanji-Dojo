@@ -2,25 +2,20 @@ package ua.syt0r.kanji.presentation.screen.main.screen.about
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
-import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 
 @Composable
 fun AboutScreen(
-    mainNavigationState: MainNavigationState,
-    viewModel: AboutScreenContract.ViewModel = getMultiplatformViewModel()
+    mainNavigationState: MainNavigationState
 ) {
 
     val uriHandler = LocalUriHandler.current
 
     AboutScreenUI(
         onUpButtonClick = { mainNavigationState.navigateBack() },
-        openLink = { url ->
-            uriHandler.openUri(url)
-            viewModel.reportUrlClick(url)
-        },
+        openLink = { uriHandler.openUri(it) },
         navigateToCredits = { mainNavigationState.navigate(MainDestination.Credits) }
     )
 

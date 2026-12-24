@@ -119,16 +119,14 @@ actual val platformComponentsModule: Module = module {
             vocabSrsManager = get(),
             notificationManager = get(),
             appPreferences = get(),
-            scheduler = get(),
-            analyticsManager = get()
+            scheduler = get()
         )
     }
 
     factory {
         AndroidReminderSettingListItem(
             appPreferences = get(),
-            reminderScheduler = get(),
-            analyticsManager = get()
+            reminderScheduler = get()
         )
     }
 
