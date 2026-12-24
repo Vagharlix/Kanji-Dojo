@@ -28,7 +28,7 @@ fun MigrationDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.animateContentSize()
             ) {
-                Text(currentState.message)
+                Text(stringResource(currentState.message))
                 val progress = currentState.progress
                 if (progress != null && progress.total > 0) {
                     LinearProgressIndicator(

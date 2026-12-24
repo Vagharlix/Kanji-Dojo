@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.user_data.database.migration
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.datetime.Instant
-import org.jetbrains.compose.resources.getString
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -39,7 +38,7 @@ class UserDataDatabaseMigrationAfter12(
     )
 
     override suspend fun execute(driver: SqlDriver) {
-        migrationObservable.updateState(getString(Res.string.migration_dialog_loading_data))
+        migrationObservable.updateState(Res.string.migration_dialog_loading_data)
 
         val existingCards: Set<SrsCardKey> = driver.executeQuery(
             identifier = null,
@@ -82,7 +81,7 @@ class UserDataDatabaseMigrationAfter12(
         cardsToUpdate.forEachIndexed { index, key ->
             if (index % 50 == 0) {
                 migrationObservable.updateState(
-                    message = getString(Res.string.migration_dialog_fsrs7_recalculating),
+                    message = Res.string.migration_dialog_fsrs7_recalculating,
                     progress = Progress(index, cardsToUpdate.size)
                 )
             }
@@ -110,7 +109,7 @@ class UserDataDatabaseMigrationAfter12(
             )
         }
 
-        migrationObservable.updateState(getString(Res.string.migration_dialog_saving_changes))
+        migrationObservable.updateState(Res.string.migration_dialog_saving_changes)
 
         // Cards without any history: keep FSRS-5 stability as the long-term stability and
         // use it for the short-term one as well

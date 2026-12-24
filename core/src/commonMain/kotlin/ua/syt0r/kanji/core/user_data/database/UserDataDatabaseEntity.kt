@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.user_data.database
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
@@ -20,7 +21,7 @@ sealed interface DatabaseMigrationState {
     data object Idle : DatabaseMigrationState
 
     data class Running(
-        val message: String,
+        val message: StringResource,
         val progress: Progress? = null
     ) : DatabaseMigrationState {
         data class Progress(val current: Int, val total: Int)
