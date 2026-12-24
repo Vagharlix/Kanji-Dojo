@@ -58,9 +58,6 @@ captures/
 .externalNativeBuild
 .cxx/
 
-# Google Services (e.g. APIs or Firebase)
-# google-services.json
-
 # Freeline
 freeline.py
 freeline/
@@ -89,13 +86,10 @@ lint/tmp/
 .idea/
 .kotlin/
 
-*.snap
 *.sql
 !/core/src/jvmTest/resources/*.sql
 
 *.wav
 *.opus
 
-google-services.json
-app/linux/**
 .DS_Store

@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -109,8 +108,7 @@ fun LetterDeckEditingUI(
                             )
                         }
 
-                        LetterDeckEditingMode.Removal,
-                        LetterDeckEditingMode.ResetSrs -> Box(Modifier) // To avoid expand animation
+                        LetterDeckEditingMode.Removal -> Box(Modifier) // To avoid expand animation
                     }
                 }
 
@@ -132,7 +130,6 @@ fun LetterDeckEditingUI(
                         when (deckEditingMode.value) {
                             LetterDeckEditingMode.Search -> onItemClick(it)
                             LetterDeckEditingMode.Removal -> toggleRemoval(it)
-                            LetterDeckEditingMode.ResetSrs -> TODO()
                         }
                     }
                 )
@@ -159,10 +156,6 @@ private enum class LetterDeckEditingMode(
     Removal(
         icon = Icons.Default.Close,
         titleResolver = { deckEdit.editingModeRemovalTitle }
-    ),
-    ResetSrs(
-        icon = Icons.Default.Memory,
-        titleResolver = { TODO() }
     )
 }
 

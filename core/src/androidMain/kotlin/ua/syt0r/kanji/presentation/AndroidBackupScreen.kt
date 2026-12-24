@@ -91,10 +91,6 @@ class AndroidBackupScreenViewModel(
     private val backupManager: BackupManager
 ) {
 
-    companion object {
-        private const val UNKNOWN_ERROR_MESSAGE = "Unknown error"
-    }
-
     private val screenStateFlow = MutableStateFlow<ScreenState>(ScreenState.Idle)
     val state: StateFlow<ScreenState> = screenStateFlow
 
