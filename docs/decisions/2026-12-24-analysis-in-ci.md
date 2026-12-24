@@ -7,3 +7,4 @@
 **Rejected.**
 - Automatic analysis: 939 lines of Kotlin seen, none of them in `core/`.
 - A permanent token in the repository's secrets: it must be renewed and can leak.
+- Measuring test coverage: SonarQube expects 80% of new code, which would push for many tests of little use instead of focused ones. Coverage is left out of the analysis, so that it doesn't count as 0%.

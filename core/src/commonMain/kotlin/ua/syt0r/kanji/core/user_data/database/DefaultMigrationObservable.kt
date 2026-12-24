@@ -2,6 +2,7 @@ package ua.syt0r.kanji.core.user_data.database
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.jetbrains.compose.resources.StringResource
 
 class DefaultMigrationObservable : UserDataDatabaseContract.MigrationObservable {
 
@@ -15,7 +16,7 @@ class DefaultMigrationObservable : UserDataDatabaseContract.MigrationObservable 
 }
 
 fun UserDataDatabaseContract.MigrationObservable.updateState(
-    message: String,
+    message: StringResource,
     progress: DatabaseMigrationState.Running.Progress? = null
 ) = updateState(
     DatabaseMigrationState.Running(message, progress)

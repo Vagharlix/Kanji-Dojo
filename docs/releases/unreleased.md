@@ -16,8 +16,10 @@
 - A learning card waits for its delay before it comes back in a session.
 - Reviews are spread over quiet days, close to their ideal date.
 - The monthly calendar is replaced by the yearly heatmap.
+- The automatic copy made by Android holds your decks and reviews only, so that it fits in the size allowed by Google.
 
 ### Fixed
 
 - Only forgotten review cards count as lapses.
 - Delays start when you answer, not when the card appears.
+- Restoring a damaged backup no longer destroys the current progress.

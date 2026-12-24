@@ -1,6 +1,7 @@
-@file:OptIn(ExperimentalBuildToolsApi::class)
+@file:OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
 
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     kotlin("multiplatform")
@@ -19,6 +20,16 @@ kotlin {
     iosX64()
     iosArm64()
     iosSimulatorArm64()
+
+    // javaMain : le code Java commun à Android et au desktop
+    applyDefaultHierarchyTemplate {
+        common {
+            group("java") {
+                withJvm()
+                withAndroidTarget()
+            }
+        }
+    }
 
     jvmToolchain(17)
     compilerOptions {

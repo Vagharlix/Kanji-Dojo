@@ -13,7 +13,7 @@
 <!-- Each check that ran and its exact outcome; relevant checks that did not run, and why. Never tick a check that did not run. -->
 - [ ] `./gradlew :core:jvmTest :desktopApp:assemble`
 - [ ] `./gradlew :app:assembleFdroidOptimized`
-- [ ] Scheduler changes: RWKV tests with their files, or "they did nothing"
+- [ ] Scheduler changes: RWKV tests with their files, or "skipped"
 - [ ] Database changes: a new database and an upgrade
 - [ ] Visible changes: screenshots in light and dark themes, on a phone or on the desktop app (say which)
 - [ ] Changes that may affect speed: measurements before and after

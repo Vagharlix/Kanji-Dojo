@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import kotlinx.coroutines.flow.first
-import org.jetbrains.compose.resources.getString
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
@@ -52,7 +51,7 @@ class UserDataDatabaseMigrationAfter10(
     private val readingPriorityKey = "vocab_reading_priority"
 
     override suspend fun execute(driver: SqlDriver) {
-        migrationObservable.updateState(getString(Res.string.migration_dialog_loading_data))
+        migrationObservable.updateState(Res.string.migration_dialog_loading_data)
 
         val priorityPropertyType = enumSuspendedPropertyType<PreferencesVocabReadingPriority>()
         val value = preferences.data.first()[stringPreferencesKey(readingPriorityKey)]
@@ -100,7 +99,7 @@ class UserDataDatabaseMigrationAfter10(
         val wordsToReading = legacyWordIdList
             .mapIndexedNotNull { index, wordId ->
                 migrationObservable.updateState(
-                    message = getString(Res.string.migration_dialog_migrating_vocab_cards),
+                    message = Res.string.migration_dialog_migrating_vocab_cards,
                     progress = Progress(index, legacyWordIdList.size)
                 )
 
@@ -145,7 +144,7 @@ class UserDataDatabaseMigrationAfter10(
             )
         }
 
-        migrationObservable.updateState(getString(Res.string.migration_dialog_saving_changes))
+        migrationObservable.updateState(Res.string.migration_dialog_saving_changes)
 
         val migratedEntries = vocabCardsToDeckId.map { data ->
             driver.execute(

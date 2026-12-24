@@ -19,19 +19,19 @@ Ask for the settings before looking for a bug: selected scheduler, desired reten
 
 ## 2. RWKV tests
 
-They do nothing without files that can't be distributed, and still count as passed. With the files:
+`RwkvEngineTest` always runs, on a model with random weights. `RwkvReferenceTest` and `RwkvReleasedModelsTest` are skipped without files that can't be distributed. With the files:
 
 ```bash
 KANJI_DOJO_RWKV_DIR=/path/to/files ./gradlew :core:jvmTest --rerun
 ```
 
-Then count the tests that did nothing. It must be 0:
+Then count the skipped tests. It must be 0:
 
 ```bash
-cat core/build/test-results/jvmTest/*.xml | grep -c "Skipped: no RWKV"
+cat core/build/test-results/jvmTest/*.xml | grep -c "<skipped"
 ```
 
-Never commit, upload or attach these files. If they are not available, say that the RWKV tests did not run.
+Never commit, upload or attach these files. If they are not available, say which tests were skipped. If `predictionsStayTheSame` fails after an intended change, check the reference results first, then replace its values.
 
 ## 3. In the app
 

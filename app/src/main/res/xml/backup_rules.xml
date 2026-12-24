@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sauvegarde automatique d'Android 12 et plus : seulement la progression. Avec le dictionnaire,
+    l'app dépasse la taille autorisée par Google. Les réglages n'y sont pas, car leur fichier
+    contient les jetons du compte.
+    Sans règle pour lui, le transfert direct entre deux téléphones copie toujours tout.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="user_data" />
+        <include domain="database" path="user_data-wal" />
+    </cloud-backup>
+</data-extraction-rules>

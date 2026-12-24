@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Comme backup_rules.xml, pour Android 11 et avant. -->
+<full-backup-content>
+    <include domain="database" path="user_data" />
+    <include domain="database" path="user_data-wal" />
+</full-backup-content>
