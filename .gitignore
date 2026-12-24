@@ -92,6 +92,7 @@ lint/tmp/
 
 *.snap
 *.sql
+!/core/src/jvmTest/resources/*.sql
 
 *.wav
 *.opus
