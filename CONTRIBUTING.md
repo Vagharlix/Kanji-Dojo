@@ -1,0 +1,58 @@
+# Contributing to Kanji Dojo
+
+## Before you start
+
+- Open an issue before a large change and wait for the owner's agreement. The owner may decline a change that does not fit the project.
+- Keep each pull request to one outcome.
+- [AGENTS.md](AGENTS.md) holds the working rules, [docs/architecture.md](docs/architecture.md) maps the code.
+
+## Set up a checkout
+
+You need JDK 17 and, for the Android app, the Android SDK with platform 36. Point to the SDK with `ANDROID_HOME` or with `sdk.dir` in `local.properties`, which git ignores.
+
+The first build downloads the dictionary database and the voices, about once per version of these files.
+
+```bash
+./gradlew :desktopApp:run
+```
+
+The desktop app keeps its data in `~/.local/share/kanji-dojo` on Linux. Close it and delete that folder to start from nothing.
+
+## Run the checks
+
+These are the commands CI runs.
+
+Unit tests and desktop build:
+
+```bash
+./gradlew :core:jvmTest :desktopApp:assemble
+```
+
+APK, in `app/build/outputs/apk/fdroid/optimized/`:
+
+```bash
+./gradlew :app:assembleFdroidOptimized
+```
+
+One test class:
+
+```bash
+./gradlew :core:jvmTest --tests StudyRulesTest
+```
+
+Some tests compare RWKV with reference results, and do nothing without files that can't be distributed. [The jvmTest README](core/src/jvmTest/README.md) explains how to run them.
+
+CI also runs a SonarQube analysis of every pull request opened from this repository.
+
+## Pull requests
+
+- Branch from `dev` and target `dev`. GitHub proposes `main` by default: change it.
+- Use a conventional title (`feat`, `fix`, `chore`, `docs`, `ci`, `style`, `refactor`, `test`, `perf`).
+- Give the problem and the change, the benefit, the scope and trade-offs, and each command you ran with its result. Say what you did not check.
+- Add screenshots of visible changes.
+- Update the documentation the change affects, and [docs/releases/unreleased.md](docs/releases/unreleased.md) when users can see the change.
+- The APK of each pull request is attached to its CI run, for people signed in to GitHub.
+
+## Reporting bugs
+
+Open an issue with what happens, why it is a problem, and what you expected. Add the version shown in *About*, the device and, for scheduling, the selected scheduler and its settings. Never include a backup file, a token or an email address.
