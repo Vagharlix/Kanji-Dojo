@@ -47,11 +47,21 @@ The database of the learner is at version 15.
 1. Add `core/src/commonMain/sqldelight_user_data/migrations/<current version>.sqm`. It starts with `PRAGMA user_version = <new version>;`.
 2. Apply the same change to `UserData.sq`, and update the version on its first line. A new database is created from this file, without the migrations.
 3. If the data must be recalculated, add a `UserDataDatabaseMigrationAfter<version>` and register it in `UserDataDatabaseMigrationProvider`.
-4. Check a new database and an upgrade.
+4. Run `ProgressSafetyTest`: it upgrades a database of the original app, and compares its tables with a new one.
+
+A migration never reads interface text. It names the message to show, and the dialog reads it: an error in the interface must not stop the conversion of the database.
 
 ## Settings
 
 Settings are properties of `AppPreferences` and `PracticePreferences`, each with its key and default value in one place. `PreferencesBackupManager` exports the ones that belong to backups. Only settings that were changed are exported: when a backup has no value for a setting, the device keeps its own. The FSRS parameters are the exception, because the cards were calculated with them: a backup without parameters restores the default ones.
+
+## Backups
+
+The user makes a backup file from the settings: the database, the settings that changed, and the version of the database. It never contains the account tokens.
+
+Restoring reads the whole archive first, then writes the database next to the current one and replaces it at once. The settings only change after it. A damaged file therefore changes nothing.
+
+Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.xml`. The cloud copy holds the learner's database alone: the dictionary is over Google's limit of 25 MB, and the settings file contains the account tokens. After such a restore, custom FSRS parameters must be set again. A direct transfer between two phones copies everything.
 
 ## Continuous integration
 
@@ -69,7 +79,7 @@ There is no release workflow yet. It comes with version 3.0.0.
 
 ## Known pitfalls
 
-- **RWKV tests can pass without running.** They need model files that can't be distributed. Without `KANJI_DOJO_RWKV_DIR` they print `Skipped: no RWKV…` and count as passed, on GitHub too.
+- **Six RWKV tests are skipped on GitHub.** They need model files that can't be distributed, and run when `KANJI_DOJO_RWKV_DIR` is set. The others use a model with random weights.
 - **Gradle doesn't see that variable change.** Add `--rerun` after setting it, otherwise the previous result is reused.
 - **The first build needs the network.** `PrepareAssetsTask` downloads the dictionary and the voices into `composeResources/files`. Git ignores them.
 - **The optimized build is minified.** Code found only by its name, such as a class loaded by reflection, can work in a debug build and fail in the installed app. It needs a rule in `app/proguard-rules.pro`.

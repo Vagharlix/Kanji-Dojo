@@ -40,7 +40,7 @@ One test class:
 ./gradlew :core:jvmTest --tests StudyRulesTest
 ```
 
-Some tests compare RWKV with reference results, and do nothing without files that can't be distributed. [The jvmTest README](core/src/jvmTest/README.md) explains how to run them.
+Some tests compare RWKV with reference results, and are skipped without files that can't be distributed. [The jvmTest README](core/src/jvmTest/README.md) explains how to run them.
 
 Tests of the bot that closes incomplete issues, with Node.js 22 or newer:
 
