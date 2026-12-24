@@ -126,6 +126,10 @@ class VocabPracticeViewModel(
                 _state.value = ScreenState.Loading
             }
 
+            is VocabPracticeQueueState.Waiting -> {
+                _state.value = ScreenState.Waiting(queueState.until)
+            }
+
             is VocabPracticeQueueState.Review -> {
                 if (::_reviewState.isInitialized.not()) {
                     _reviewState = mutableStateOf(queueState)

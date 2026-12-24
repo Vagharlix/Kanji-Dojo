@@ -27,6 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -34,14 +38,15 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
-import kotlinx.datetime.plus
+import ua.syt0r.kanji.presentation.common.resources.string.formatPercent
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.AutoSizeText
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.StatsMonthCalendar
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.StatsHeatmapLegend
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.fsrsStatsItems
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.StatsYearCalendar
 
 @Composable
@@ -109,58 +114,6 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
             )
         }
 
-        val monthStats = screenState.stats.monthStats
-        val selectedMonth = monthStats.selectedTimePeriodState.value
-
-        item(
-            span = StaggeredGridItemSpan.FullLine
-        ) {
-            Row(
-                modifier = Modifier.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val text = when {
-                    monthStats.currentTimePeriod == selectedMonth -> {
-                        strings.monthTitle
-                    }
-
-                    else -> {
-                        strings.monthLabel(selectedMonth.monthStart)
-                    }
-                }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = {
-                        val previousMonthStart = selectedMonth.monthStart
-                            .minus(1, DateTimeUnit.MONTH)
-                        monthStats.selectedTimePeriodState.value = YearMonth(previousMonthStart)
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
-                }
-                IconButton(onClick = {
-                    val nextMonthStart = selectedMonth.monthStart
-                        .plus(1, DateTimeUnit.MONTH)
-                    monthStats.selectedTimePeriodState.value = YearMonth(nextMonthStart)
-                }) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
-                }
-            }
-        }
-
-
-        item(span = StaggeredGridItemSpan.FullLine) {
-            StatsMonthCalendar(
-                today = statsData.todayStats.date,
-                monthStats = monthStats
-            )
-        }
-
         val yearStats = screenState.stats.yearStats
         val selectedYear = yearStats.selectedTimePeriodState.value
         val yearDaysCount = LocalDate(selectedYear + 1, 1, 1)
@@ -197,19 +150,43 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
 
 
         item(span = StaggeredGridItemSpan.FullLine) {
+            val heatmap = statsData.heatmapSummary
+            var selectedDate by remember(selectedYear) { mutableStateOf<LocalDate?>(null) }
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 StatsYearCalendar(
                     today = statsData.todayStats.date,
-                    stats = statsData.yearStats
+                    stats = statsData.yearStats,
+                    dailyAverage = heatmap.dailyAverage,
+                    selectedDate = selectedDate,
+                    onDateClick = { selectedDate = it }
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = selectedDate
+                            ?.let { date ->
+                                strings.heatmapSelectedDay(
+                                    date,
+                                    yearStats.statsState.value.dateToReviewsMap[date]?.size ?: 0
+                                )
+                            }
+                            ?: strings.heatmapHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatsHeatmapLegend(strings.heatmapLess, strings.heatmapMore)
+                }
                 Text(
                     text = strings.yearDaysPracticedLabel(
                         yearStats.statsState.value.dateToReviewsMap.size,
                         yearDaysCount
                     )
                 )
+                Text(strings.heatmapDailyAverage(heatmap.dailyAverage))
+                Text(strings.heatmapDaysLearned(formatPercent(heatmap.daysLearnedRatio, 0)))
+                Text(strings.heatmapLongestStreak(heatmap.longestStreak))
+                Text(strings.heatmapCurrentStreak(heatmap.currentStreak))
             }
         }
 
@@ -243,6 +220,8 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                 subtitle = strings.uniqueWordsReviewed
             )
         }
+
+        fsrsStatsItems(statsData, strings)
 
         item(span = StaggeredGridItemSpan.FullLine) {
             Spacer(Modifier.height(20.dp))

@@ -61,7 +61,9 @@ import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.RwkvStatusBanner
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeWaitingUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCharactersPreview
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationEnumSelector
@@ -167,7 +169,12 @@ private fun ScreenLayout(
 ) {
 
     Scaffold(
-        topBar = { toolbar() }
+        topBar = {
+            Column {
+                toolbar()
+                RwkvStatusBanner(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            }
+        }
     ) { paddingValues ->
 
         val transition = updateTransition(targetState = state.value, label = "AnimatedContent")
@@ -183,6 +190,7 @@ private fun ScreenLayout(
 
             when (screenState) {
                 ScreenState.Loading -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
+                is ScreenState.Waiting -> PracticeWaitingUI(screenState.until)
                 is ScreenState.Configuring -> configuration(screenState)
                 is ScreenState.Review -> review(screenState)
                 is ScreenState.Summary -> summary(screenState)
@@ -200,6 +208,7 @@ private fun State<ScreenState>.toToolbarState(): State<PracticeToolbarState> {
         derivedStateOf {
             when (val currentState = value) {
                 ScreenState.Loading,
+                is ScreenState.Waiting,
                 is ScreenState.Summary -> PracticeToolbarState.Idle
 
                 is ScreenState.Configuring -> PracticeToolbarState.Configuration

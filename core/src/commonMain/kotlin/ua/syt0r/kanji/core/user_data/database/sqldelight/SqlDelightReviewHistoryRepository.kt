@@ -43,6 +43,9 @@ class SqlDelightReviewHistoryRepository(
             .map { it.converted() }
     }
 
+    override suspend fun getAllReviews(): List<ReviewHistoryItem> = userDataDatabaseManager
+        .readTransaction { getAllReviewHistory().executeAsList().map { it.converted() } }
+
     override suspend fun getFirstReviewTime(
         key: String,
         practiceType: Long
@@ -51,6 +54,17 @@ class SqlDelightReviewHistoryRepository(
             .executeAsOneOrNull()
             ?.converted()
             ?.timestamp
+    }
+
+    override suspend fun getFirstReviewTimeAfter(
+        key: String,
+        practiceType: Long,
+        after: Instant
+    ): Instant? = userDataDatabaseManager.readTransaction {
+        getFirstReviewAfter(key, practiceType, after.toEpochMilliseconds())
+            .executeAsOneOrNull()
+            ?.MIN
+            ?.let { Instant.fromEpochMilliseconds(it) }
     }
 
     override suspend fun getDeckLastReview(

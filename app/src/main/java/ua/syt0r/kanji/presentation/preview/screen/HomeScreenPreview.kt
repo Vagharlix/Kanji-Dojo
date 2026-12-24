@@ -28,6 +28,7 @@ fun HomeScreenPreview(
             onTabSelected = {},
             onSyncButtonClick = {},
             onSponsorButtonClick = {},
+            onSchedulerBannerClick = {},
             screenTabContent = { content() }
         )
     }

@@ -1,4 +1,4 @@
-PRAGMA user_version = 12;
+PRAGMA user_version = 15;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -131,6 +131,8 @@ CREATE TABLE IF NOT EXISTS fsrs_card (
     repeats INTEGER NOT NULL,
     last_review INTEGER NOT NULL,
     interval INTEGER NOT NULL,
+    short_stability REAL NOT NULL DEFAULT -1,
+    step INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY(key, practice_type)
 );
 
@@ -140,6 +142,22 @@ VALUES ?;
 
 getFsrsCards:
 SELECT * FROM fsrs_card;
+
+deleteFsrsCard:
+DELETE FROM fsrs_card WHERE key = ? AND practice_type = ?;
+
+CREATE TABLE IF NOT EXISTS fsrs_card_reset (
+    key TEXT NOT NULL,
+    practice_type INTEGER NOT NULL,
+    timestamp INTEGER NOT NULL,
+    PRIMARY KEY(key, practice_type, timestamp)
+);
+
+insertFsrsCardReset:
+INSERT OR REPLACE INTO fsrs_card_reset(key, practice_type, timestamp) VALUES (?, ?, ?);
+
+getFsrsCardResets:
+SELECT * FROM fsrs_card_reset;
 
 ------- REVIEW HISTORY -------
 
@@ -163,6 +181,11 @@ SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
 FROM review_history
 WHERE timestamp > :start AND timestamp < :end;
 
+getAllReviewHistory:
+SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id
+FROM review_history
+ORDER BY timestamp;
+
 migrateDeckForReviewHistory:
 UPDATE OR REPLACE review_history
 SET deck_id = :deckId
@@ -174,6 +197,11 @@ FROM review_history
 WHERE key = :itemKey AND practice_type = :practiceType
 ORDER BY timestamp
 LIMIT 1;
+
+getFirstReviewAfter:
+SELECT MIN(timestamp)
+FROM review_history
+WHERE key = :itemKey AND practice_type = :practiceType AND timestamp > :after;
 
 getLastReview:
 SELECT key, practice_type, timestamp, duration, grade, mistakes, deck_id

@@ -36,7 +36,9 @@ data class SrsDeckProgress<ItemType>(
     val due: List<ItemType>,
     val new: List<ItemType>,
     val dailyNew: List<ItemType>,
-    val dailyDue: List<ItemType>
+    val dailyDue: List<ItemType>,
+    /** Part of [dailyDue] that the daily limit doesn't apply to */
+    val dailyDueUnlimited: Set<ItemType> = emptySet()
 )
 
 class PracticeTypeDeckData<ItemType>(

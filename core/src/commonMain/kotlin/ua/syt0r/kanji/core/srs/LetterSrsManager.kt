@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
-import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.database.LetterDeck
 import ua.syt0r.kanji.core.user_data.database.LetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
@@ -32,17 +31,14 @@ data class LetterSrsDeck(
 class DefaultLetterSrsManager(
     private val practiceRepository: LetterPracticeRepository,
     private val srsCardRepository: SrsCardRepository,
-    dailyLimitManager: DailyLimitManager,
-    timeUtils: TimeUtils,
+    dependencies: SrsManagerDependencies,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     coroutineScope: CoroutineScope
 ) : SrsManager<String, LetterPracticeType, LetterSrsDeck>(
     deckChangesFlow = practiceRepository.changesFlow,
     srsChangesFlow = srsCardRepository.changesFlow,
-    dailyLimitManager = dailyLimitManager,
-    timeUtils = timeUtils,
-    appPreferences = appPreferences,
+    dependencies = dependencies,
     coroutineScope = coroutineScope
 ), LetterSrsManager {
 
@@ -57,10 +53,14 @@ class DefaultLetterSrsManager(
     }
 
     override suspend fun getDeckDescriptors(): List<LetterSrsDeckDescriptor> {
-        return practiceRepository.getDecks().map { getDeckDescriptor(it) }
+        val resets = srsCardRepository.getResets()
+        return practiceRepository.getDecks().map { getDeckDescriptor(it, resets) }
     }
 
-    private suspend fun getDeckDescriptor(it: LetterDeck): LetterSrsDeckDescriptor {
+    private suspend fun getDeckDescriptor(
+        it: LetterDeck,
+        resets: Map<SrsCardKey, List<Instant>>
+    ): LetterSrsDeckDescriptor {
         val items = practiceRepository.getDeckCharacters(it.id)
         val historyStats = reviewHistoryRepository
             .getReviewHistoryStatsForKeys(keys = items.map { it })
@@ -72,14 +72,17 @@ class DefaultLetterSrsManager(
                 val itemReviewStats = historyStats[letter]
                 val practiceTypeStat = itemReviewStats?.practiceTypeToDataMap
                     ?.get(practiceType.srsPracticeType.value)
+                val firstReview = reviewHistoryRepository.firstReviewSinceReset(
+                    key, card, practiceTypeStat?.firstReview, resets[key]
+                )
                 SrsCardData(
                     key = key,
                     card = card,
-                    status = getSrsStatus(card),
+                    status = getSrsStatus(key, card),
                     lapses = card?.fsrsCard?.lapses ?: 0,
                     repeats = card?.fsrsCard?.repeats ?: 0,
-                    firstReview = practiceTypeStat?.firstReview,
-                    firstReviewSrsDate = practiceTypeStat?.firstReview?.toSrsDate(),
+                    firstReview = firstReview,
+                    firstReviewSrsDate = firstReview?.toSrsDate(),
                     lastReview = card?.lastReview,
                     lastReviewSrsDate = card?.lastReview?.toSrsDate(),
                     expectedReviewDate = card?.expectedReview?.toSrsDate()

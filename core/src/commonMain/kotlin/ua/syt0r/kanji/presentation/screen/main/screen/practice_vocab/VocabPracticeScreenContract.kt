@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
 import androidx.compose.runtime.State
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
@@ -29,6 +30,8 @@ interface VocabPracticeScreenContract {
     sealed interface ScreenState {
 
         object Loading : ScreenState
+
+        data class Waiting(val until: Instant) : ScreenState
 
         data class Configuration(
             val practiceType: ScreenVocabPracticeType,

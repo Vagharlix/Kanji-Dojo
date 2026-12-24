@@ -1,5 +1,8 @@
 package ua.syt0r.kanji.core.user_data.database.sqldelight
 
+import kotlin.concurrent.Volatile
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
@@ -32,6 +35,8 @@ class SqlDelightFsrsCardRepository private constructor(
         )
     )
 
+    private val cacheMutex = Mutex()
+
     override suspend fun get(key: SrsCardKey): FsrsCard? {
         return getRepoData().cardsMap[key]
     }
@@ -41,13 +46,43 @@ class SqlDelightFsrsCardRepository private constructor(
     }
 
     override suspend fun update(key: SrsCardKey, card: FsrsCard) {
-        val repoData = getRepoData()
-        repoData.cardsMap[key] = card
+        updateCache { it + (key to card) }
         writeTransaction { upsertFsrsCard(covert(key, card)) }
+    }
+
+    override suspend fun updateAll(cards: Map<SrsCardKey, FsrsCard>) {
+        updateCache { it + cards }
+        writeTransaction { cards.forEach { (key, card) -> upsertFsrsCard(covert(key, card)) } }
+    }
+
+    override suspend fun reset(keys: Collection<SrsCardKey>, time: Instant) {
+        updateCache { it - keys.toSet() }
+        writeTransaction {
+            keys.forEach { key ->
+                deleteFsrsCard(key.itemKey, key.practiceType)
+                insertFsrsCardReset(key.itemKey, key.practiceType, time.toEpochMilliseconds())
+            }
+        }
+    }
+
+    override suspend fun getResets(): Map<SrsCardKey, List<Instant>> = readTransaction {
+        getFsrsCardResets().executeAsList()
+            .groupBy(
+                keySelector = { SrsCardKey(it.key, it.practice_type) },
+                valueTransform = { Instant.fromEpochMilliseconds(it.timestamp) }
+            )
+            .mapValues { (_, times) -> times.sorted() }
     }
 
     private suspend fun getRepoData(): RepoData {
         return cachedUserDataState.data.value.await()
+    }
+
+    private suspend fun updateCache(
+        change: (Map<SrsCardKey, FsrsCard>) -> Map<SrsCardKey, FsrsCard>
+    ) {
+        val repoData = getRepoData()
+        cacheMutex.withLock { repoData.cardsMap = change(repoData.cardsMap) }
     }
 
     private fun covert(key: SrsCardKey, card: FsrsCard): Fsrs_card {
@@ -61,12 +96,15 @@ class SqlDelightFsrsCardRepository private constructor(
             lapses = card.lapses.toLong(),
             repeats = card.repeats.toLong(),
             last_review = card.lastReview!!.toEpochMilliseconds(),
-            interval = card.interval.inWholeMilliseconds
+            interval = card.interval.inWholeMilliseconds,
+            short_stability = card.params.shortStability,
+            step = card.step.toLong()
         )
     }
 
+    /** La liste est remplacée, jamais modifiée : d'autres écrans peuvent être en train de la lire. */
     private class RepoData(
-        val cardsMap: MutableMap<SrsCardKey, FsrsCard>
+        @Volatile var cardsMap: Map<SrsCardKey, FsrsCard>
     )
 
     companion object {
@@ -77,7 +115,6 @@ class SqlDelightFsrsCardRepository private constructor(
         private fun UserDataQueries.loadRepoDataFromDB(): RepoData {
             val cardsMap = getFsrsCards().executeAsList()
                 .associate { SrsCardKey(it.key, it.practice_type) to it.convert() }
-                .toMutableMap()
             return RepoData(cardsMap)
         }
 
@@ -85,12 +122,15 @@ class SqlDelightFsrsCardRepository private constructor(
             params = FsrsCardParams.Existing(
                 difficulty = difficulty,
                 stability = stability,
+                // Negative value means the short-term stability was never calculated
+                shortStability = short_stability.takeIf { it > 0 } ?: stability,
                 reviewTime = Instant.fromEpochMilliseconds(last_review)
             ),
             status = dbValueToSrcCardStatus.getValue(status.toInt()),
             interval = interval.milliseconds,
             lapses = lapses.toInt(),
-            repeats = repeats.toInt()
+            repeats = repeats.toInt(),
+            step = step.toInt()
         )
 
     }

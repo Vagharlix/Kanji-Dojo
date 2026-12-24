@@ -1,36 +1,53 @@
 package ua.syt0r.kanji.core.srs
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import kotlinx.datetime.DateTimeUnit
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.minus
-import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.srs.fsrs.FsrsConfigurationRepository
+import ua.syt0r.kanji.core.srs.rwkv.RwkvService
 import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.measureTime
+
+/** What every manager needs to tell which cards are due */
+class SrsManagerDependencies(
+    val dailyLimitManager: DailyLimitManager,
+    val timeUtils: TimeUtils,
+    val appPreferences: PreferencesContract.AppPreferences,
+    val fsrsConfigurationRepository: FsrsConfigurationRepository,
+    val srsScheduler: SrsScheduler,
+    val srsCardRepository: SrsCardRepository,
+    val rwkvService: RwkvService
+)
 
 abstract class SrsManager<ItemType, PracticeType, Deck>(
     deckChangesFlow: SharedFlow<Unit>,
     srsChangesFlow: SharedFlow<Unit>,
-    private val dailyLimitManager: DailyLimitManager,
-    private val timeUtils: TimeUtils,
-    private val appPreferences: PreferencesContract.AppPreferences,
-    coroutineScope: CoroutineScope
+    private val dependencies: SrsManagerDependencies,
+    private val coroutineScope: CoroutineScope
 ) where PracticeType : ua.syt0r.kanji.core.srs.PracticeType,
         Deck : SrsDeckData<PracticeType, ItemType> {
 
     private var cache: SrsDecksData<Deck, PracticeType>? = null
 
-    private lateinit var cachedResetTime: LocalTime
+    private val dailyLimitManager = dependencies.dailyLimitManager
+    private val timeUtils = dependencies.timeUtils
+
+    private lateinit var rules: StudyRules
+
+    private var refreshJob: Job? = null
 
     private val srsCardComparator: Comparator<SrsCardData> =
         compareByDescending { (_, srsCardData) -> srsCardData?.lastReview }
@@ -43,7 +60,9 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             deckChangesFlow,
             srsChangesFlow,
             dailyLimitManager.changesFlow,
-            appPreferences.dailyResetTime.onModified
+            dependencies.appPreferences.dailyResetTime.onModified.map { },
+            dependencies.fsrsConfigurationRepository.changes,
+            dependencies.rwkvService.changes
         )
             .onEach {
                 cache = null
@@ -78,7 +97,17 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 
     protected suspend fun getDecksInternal(): SrsDecksData<Deck, PracticeType> {
         cache?.let { return it }
-        cachedResetTime = appPreferences.dailyResetTime.get()
+
+        val practiceTypeValues = practiceTypes.map { it.srsPracticeType.value }.toSet()
+        val now = timeUtils.now()
+        val rulesTime = measureTime {
+            rules = dependencies.srsScheduler.studyRules(
+                cards = dependencies.srsCardRepository.getAll().keys
+                    .filter { it.practiceType in practiceTypeValues },
+                now = now
+            )
+        }
+        Logger.d("rulesTime[$rulesTime]")
 
         val deckDescriptors: List<SrsDeckDescriptor<ItemType, PracticeType>>
 
@@ -99,7 +128,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             .sortedByDescending { (_, data) -> data.lastReview }
             .toMap()
 
-        val currentSrsDate = timeUtils.now().toSrsDate()
+        val currentSrsDate = rules.due.today
 
         val cardsReviewedToday: Map<SrsCardKey, SrsCardData> = cardsMap
             .filter { (_, cardData) -> cardData.lastReview?.toSrsDate() == currentSrsDate }
@@ -137,27 +166,63 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             dailyLimitConfiguration = dailyLimitConfiguration,
             dailyProgress = dailyProgress,
             uniqueCardsCount = decks.flatMap { it.items }.distinct().size
-        ).also { cache = it }
-    }
-
-    protected fun Instant.toSrsDate(): LocalDate {
-        val localDateTime = toLocalDateTime(TimeZone.currentSystemDefault())
-        return if (localDateTime.time < cachedResetTime) {
-            localDateTime.date.minus(1, DateTimeUnit.DAY)
-        } else {
-            localDateTime.date
+        ).also {
+            cache = it
+            scheduleRefresh(getNextRefreshTime(cardsMap.values, now))
         }
     }
 
-    protected fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {
-        val expectedReviewTime = srsCard?.run { lastReview?.plus(interval) }
-        val expectedReviewDate = expectedReviewTime?.toSrsDate()
-        val currentDate = timeUtils.now().toSrsDate()
-        return when {
-            expectedReviewDate == null -> SrsItemStatus.New
-            expectedReviewDate > currentDate -> SrsItemStatus.Done
-            else -> SrsItemStatus.Review
+    /** Earliest moment the counts change without any answer: a card that waited becomes due. */
+    private fun getNextRefreshTime(cards: Collection<SrsCardData>, now: Instant): Instant? {
+        // With RWKV-Instant nobody knows when a card becomes due, so that it's asked regularly
+        val instantRefresh = if (rules.usesInstant) now + INSTANT_REFRESH_PERIOD else null
+        val nextDue = cards
+            .mapNotNull { data -> data.card?.let { rules.becomesDueAt(data.key, it) } }
+            .minOrNull()
+        return listOfNotNull(instantRefresh, nextDue).minOrNull()
+    }
+
+    private fun scheduleRefresh(time: Instant?) {
+        refreshJob?.cancel()
+        if (time == null) return
+        refreshJob = coroutineScope.launch {
+            delay((time - timeUtils.now()).coerceAtLeast(Duration.ZERO))
+            cache = null
+            // À part : le premier écran prévenu relance cette attente et l'annulerait,
+            // avant que les autres écrans soient prévenus
+            coroutineScope.launch { _dataChangeFlow.emit(Unit) }
         }
+    }
+
+    protected fun Instant.toSrsDate(): LocalDate = rules.due.calendar.date(this)
+
+    /** See [StudyRules]. */
+    protected fun getSrsStatus(key: SrsCardKey, srsCard: SrsCard?): SrsItemStatus =
+        rules.status(key, srsCard)
+
+    /**
+     * Reviews that RWKV-Instant doesn't ask for but that are needed to reach the minimum
+     * number of daily reviews of the deck: the ones with the lowest recall.
+     */
+    private fun getReviewsForMinimum(
+        itemsData: Map<ItemType, SrsCardData>,
+        done: List<ItemType>,
+        dueCount: Int,
+        today: LocalDate
+    ): List<ItemType> {
+        if (!rules.usesInstant) return emptyList()
+        val reviewedToday = itemsData.values
+            .count { it.lastReview?.toSrsDate() == today && it.firstReview?.toSrsDate() != today }
+        val missing = rules.configuration.instant.minimumReviews - reviewedToday - dueCount
+        if (missing <= 0) return emptyList()
+        return done
+            .filter { item ->
+                val data = itemsData.getValue(item)
+                rules.instantRecall(data.key, data.card!!) != null &&
+                        !rules.due.isReviewedToday(data.card)
+            }
+            .sortedBy { itemsData.getValue(it).run { rules.instantRecall(key, card!!)!! } }
+            .take(missing)
     }
 
     protected fun PracticeTypeDeckData<ItemType>.toProgress(
@@ -208,13 +273,19 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         val newLeft = (practiceLimit.new - newToday).coerceAtLeast(0)
         val dueLeft = (practiceLimit.due - dueToday).coerceAtLeast(0)
 
+        val (unlimited, limited) = rules
+            .sortReviews(due) { itemsData.getValue(it).run { key to card!! } }
+            .partition { itemsData.getValue(it).run { rules.ignoresReviewLimit(key, card!!) } }
+        val pulledForward = getReviewsForMinimum(itemsData, done, due.size, today)
+
         return SrsDeckProgress(
             itemsData = itemsData,
             done = done,
             due = due,
             new = new,
             dailyNew = new.take(newLeft),
-            dailyDue = due.take(dueLeft)
+            dailyDue = unlimited + (limited + pulledForward).take(dueLeft),
+            dailyDueUnlimited = unlimited.toSet()
         )
     }
 
@@ -224,6 +295,14 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         decks: List<Deck>,
         deckLimit: DeckLimit,
     ): SrsDailyProgress<PracticeType> {
+        // Révisions auxquelles la limite ne s'applique pas
+        val unlimitedDue: Map<PracticeType, Int> = practiceTypes.associateWith { practiceType ->
+            decks
+                .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyDueUnlimited }
+                .distinct()
+                .size
+        }
+
         val leftoversByPracticeTypeMap = practiceTypes.associateWith { practiceType ->
             val limit = deckLimit.getLimit(practiceType)
             val newReviewedByPracticeType = newCardsReviewedToday
@@ -239,10 +318,12 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
                     .size
                     .coerceAtMost(newLeft),
                 due = decks
-                    .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyDue }
-                    .distinct()
-                    .size
-                    .coerceAtMost(dueLeft)
+                    .map { deck -> deck.progressMap.getValue(practiceType) }
+                    .let { progress ->
+                        val unlimited = progress.flatMap { it.dailyDueUnlimited }.toSet()
+                        val limited = progress.flatMap { it.dailyDue }.toSet() - unlimited
+                        unlimited.size + limited.size.coerceAtMost(dueLeft)
+                    }
             )
         }
 
@@ -251,7 +332,11 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         val totalLeftover = when (deckLimit) {
             is DeckLimit.Combined -> DailyLeftover(
                 new = leftoversList.sumOf { it.second.new }.coerceAtMost(deckLimit.limit.new),
-                due = leftoversList.sumOf { it.second.due }.coerceAtMost(deckLimit.limit.due)
+                due = unlimitedDue.values.sum() + leftoversList
+                    .sumOf { (practiceType, leftover) ->
+                        leftover.due - unlimitedDue.getValue(practiceType)
+                    }
+                    .coerceAtMost(deckLimit.limit.due)
             )
 
             DeckLimit.Disabled,
@@ -262,7 +347,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
                 },
                 due = leftoversList.sumOf { (practiceType, leftover) ->
                     val limit = deckLimit.getLimit(practiceType).due
-                    leftover.due.coerceAtMost(limit)
+                    val unlimited = unlimitedDue.getValue(practiceType)
+                    unlimited + (leftover.due - unlimited).coerceAtMost(limit)
                 }
             )
         }
@@ -273,6 +359,10 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             leftoversByPracticeTypeMap = leftoversByPracticeTypeMap,
             totalLeftover = totalLeftover
         )
+    }
+
+    private companion object {
+        val INSTANT_REFRESH_PERIOD = 10.minutes
     }
 
 }

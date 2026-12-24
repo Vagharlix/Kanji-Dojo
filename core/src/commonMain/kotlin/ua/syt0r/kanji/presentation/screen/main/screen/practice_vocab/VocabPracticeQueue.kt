@@ -6,6 +6,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.srs.SrsCardRepository
 import ua.syt0r.kanji.core.srs.SrsScheduler
@@ -78,6 +79,9 @@ class DefaultVocabPracticeQueue(
     override fun createSummaryItem(queueItem: VocabPracticeQueueItem, totalReviews: Deferred<Int>): VocabSummaryItem {
         return getSummaryItemUseCase(queueItem, totalReviews)
     }
+
+    override fun getWaitingState(until: Instant): VocabPracticeQueueState =
+        VocabPracticeQueueState.Waiting(until)
 
     override fun getLoadingState(): VocabPracticeQueueState = VocabPracticeQueueState.Loading
 

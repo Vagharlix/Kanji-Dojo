@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.work.WorkManager
+import kotlinx.io.files.Path
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -25,6 +26,7 @@ import ua.syt0r.kanji.core.notification.ReminderNotificationContract
 import ua.syt0r.kanji.core.notification.ReminderNotificationHandleScheduledActionUseCase
 import ua.syt0r.kanji.core.notification.ReminderNotificationManager
 import ua.syt0r.kanji.core.notification.ReminderNotificationScheduler
+import ua.syt0r.kanji.core.srs.rwkv.RwkvDirectory
 import ua.syt0r.kanji.core.sync.AndroidSyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
@@ -70,6 +72,11 @@ actual val platformComponentsModule: Module = module {
             context = androidContext(),
             migrationProvider = get()
         )
+    }
+
+    // Can be calculated again, no need to back it up
+    single {
+        RwkvDirectory(Path(androidContext().noBackupFilesDir.absolutePath, "rwkv"))
     }
 
     factory<PlatformFileHandler> {

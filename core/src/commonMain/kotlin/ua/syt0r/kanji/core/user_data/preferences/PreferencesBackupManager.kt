@@ -45,6 +45,10 @@ class DefaultPreferencesBackupManager(
 
         val keyToPropertyMap = backupPropertiesHolder.backupProperties.associateBy { it.key }
 
+        // Une sauvegarde ne contient que les réglages modifiés. Sans paramètres, ses cartes ont été
+        // calculées avec ceux par défaut : garder ceux de l'appareil fausserait leurs intervalles
+        importedPropertiesMap.getOrPut(FSRS_PARAMETERS_KEY) { StringSuspendedPropertyType.backup("") }
+
         keyToPropertyMap.forEach { (_, property) ->
             val value = importedPropertiesMap[property.key]
             if (value != null) property.restore(value.jsonPrimitive)
@@ -60,6 +64,7 @@ class DefaultPreferencesBackupManager(
     companion object {
         private const val LOCAL_DATA_ID_KEY = "local_data_id"
         private const val LOCAL_DATA_TIMESTAMP_KEY = "local_data_timestamp"
+        private const val FSRS_PARAMETERS_KEY = "fsrs_parameters"
     }
 
 }

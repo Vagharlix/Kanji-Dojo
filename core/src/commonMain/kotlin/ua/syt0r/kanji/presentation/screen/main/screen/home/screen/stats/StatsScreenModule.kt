@@ -19,6 +19,8 @@ val statsScreenModule = module {
         DefaultSubscribeOnStatsDataUseCase(
             letterSrsManager = get(),
             reviewHistoryRepository = get(),
+            srsCardRepository = get(),
+            fsrsConfigurationRepository = get(),
             timeUtils = get(),
             appPreferences = get()
         )
