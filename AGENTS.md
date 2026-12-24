@@ -22,7 +22,7 @@ Kanji Dojo is an app to learn to read and write Japanese characters and words wi
 - Never write the owner's name or other personal details (email address, real names) anywhere: files, comments, test data, commits, issues, pull requests, release notes. Say "the owner"; in tests use neutral placeholders (`Zoé`, `player@example.com`). Before pushing, check the diff and the pull request text, and never quote the name in a command.
 - Never name another project as a source of inspiration: describe a rule by what it brings. Code adapted from a project is credited in `THIRD_PARTY_NOTICES.md`, with its license, and nowhere else.
 - Never write an AI model identifier in commits, pull requests, code or documentation.
-- Languages: reply to the owner in French. New or rewritten code comments are in French; do not translate the others for its own sake. The interface, documentation, templates and release notes are in English. Interface text lives in `composeResources/values/strings.xml` and `values-ja/strings.xml`: change both.
+- Languages: reply to the owner in French. New or rewritten code comments are in French; do not translate the others for its own sake. The interface, documentation, templates and release notes are in English. New interface text goes to `composeResources/values/strings.xml` and `values-ja/strings.xml`, always both. Older text is still in `EnglishStrings.kt` and `JapaneseStrings.kt`.
 
 ## Scope, tests, and guards
 
@@ -59,7 +59,7 @@ Run the narrowest checks that exercise the change; [CONTRIBUTING.md](CONTRIBUTIN
 
 - Documentation only: rendered Markdown, links and final diff.
 - Code in `core`: its unit tests and the desktop build. Code in `app`, resources or dependencies: the `fdroidOptimized` APK, which is minified and is the one users install.
-- Scheduler: the unit tests with the RWKV files when they are available. Without them these tests do nothing and still count as passed; say so.
+- Scheduler: the `verify-scheduler` skill. Without the RWKV files their tests do nothing and still count as passed; say so.
 - Database: a fresh database and an upgrade from the previous version.
 - Screens: the desktop app, with screenshots in the pull request. Say that a phone was not used.
 
@@ -81,7 +81,7 @@ Before opening:
 
 - Simplify the complete diff (`/simplify`), run `git diff --check`, reread the whole diff against `dev`, and run `/code-review`.
 - Remove accidental generated files, debug logs and unrelated edits.
-- Use a conventional title and these sections: *Problem and change*, *Benefit*, *Scope and trade-offs*, *Validation* (checkboxes), *Checklist*. Add screenshots for a visible change and name the generated files that changed.
+- Use a conventional title and a body following `.github/PULL_REQUEST_TEMPLATE.md`. Add screenshots for a visible change and name the generated files that changed.
 
 Before merging:
 
