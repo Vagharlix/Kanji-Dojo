@@ -4,7 +4,7 @@
 
 | Folder | Role |
 | --- | --- |
-| `core/` | Almost the whole app: logic, database, screens. `commonMain` is shared, `androidMain`, `jvmMain` (desktop) and `iosMain` hold what depends on the system. |
+| `core/` | Almost the whole app: logic, database, screens. `commonMain` is shared, `androidMain`, `jvmMain` (desktop) and `iosMain` hold what depends on the system, and `javaMain` the Java code common to Android and the desktop. |
 | `app/` | Android shell: activity, notifications, signing, build types and flavors. |
 | `desktopApp/` | Desktop shell, used to try the app without a phone. Not published. |
 | `buildSrc/` | Version of the app and download of its data files. |
