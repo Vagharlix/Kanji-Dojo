@@ -1,0 +1,23 @@
+# Mises à jour des dépendances : une fois par mois, mineures et correctifs
+# regroupés ; une version majeure d'une bibliothèque arrive seule.
+# Les PR visent dev : main ne contient que des versions publiées.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-minor:
+        update-types: [minor, patch]
