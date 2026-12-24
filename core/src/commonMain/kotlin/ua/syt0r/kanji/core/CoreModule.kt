@@ -1,9 +1,5 @@
 package ua.syt0r.kanji.core
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.HttpClientEngineFactory
-import io.ktor.client.engine.cio.CIO
-import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
@@ -89,19 +85,6 @@ val coreModule = module {
     }
 
     single<CharacterClassifier> { DefaultCharacterClassifier(appDataRepository = get()) }
-
-    single<Json> { Json.Default }
-
-    factory<HttpClientEngineFactory<*>> { CIO }
-
-    single<HttpClient> { HttpClient(get<HttpClientEngineFactory<*>>()) }
-
-    single<NetworkApi> {
-        DefaultNetworkApi(
-            httpClient = get(),
-            json = Json { ignoreUnknownKeys = true }
-        )
-    }
 
     single {
         VocabCardResolver(
