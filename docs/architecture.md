@@ -24,7 +24,7 @@ Paths are relative to `core/src/commonMain/kotlin/ua/syt0r/kanji`.
 | `core/srs/rwkv` | RWKV: model files, inputs, states, predictions |
 | `core/user_data` | Database of the learner, migrations, settings |
 | `core/app_data` | Read-only dictionary database |
-| `core/backup`, `core/sync` | Backup files and synchronization |
+| `core/backup` | Backup files |
 | `presentation/screen` | One folder per screen: contract, view model, interface, Koin module |
 | `presentation/screen/main/screen/practice_common` | `PracticeQueue`, the running session shared by letters and vocabulary |
 | `di`, `core/CoreModule.kt`, `core/srs/SrsDI.kt` | Koin definitions |
@@ -57,11 +57,11 @@ Settings are properties of `AppPreferences` and `PracticePreferences`, each with
 
 ## Backups
 
-The user makes a backup file from the settings: the database, the settings that changed, and the version of the database. It never contains the account tokens.
+The user makes a backup file from the settings: the database, the settings that changed, and the version of the database.
 
 Restoring reads the whole archive first, then writes the database next to the current one and replaces it at once. The settings only change after it. A damaged file therefore changes nothing.
 
-Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.xml`. The cloud copy holds the learner's database alone: the dictionary is over Google's limit of 25 MB, and the settings file contains the account tokens. After such a restore, custom FSRS parameters must be set again. A direct transfer between two phones copies everything.
+Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.xml`. The cloud copy holds the learner's database alone: the dictionary is over Google's limit of 25 MB, and the settings file says whether the daily reminder is on, which is tied to one phone. After such a restore, custom FSRS parameters must be set again. A direct transfer between two phones copies everything.
 
 ## Continuous integration
 

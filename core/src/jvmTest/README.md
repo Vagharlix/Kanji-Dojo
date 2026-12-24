@@ -9,7 +9,7 @@ Tests that need files or a real database. They run with the common ones:
 | Class | What it proves |
 | --- | --- |
 | `StudyDataTest` | On a real database and real settings: delays start at the answer, screens refresh when a card becomes due, parameters are saved with the cards they produced, and a restored backup uses its own parameters |
-| `ProgressSafetyTest` | On real files: an upgrade from the original app and a backup restored on another device keep decks, reviews and due dates, a damaged backup changes nothing, and a backup has no account token |
+| `ProgressSafetyTest` | On real files: an upgrade from the original app and a backup restored on another device keep decks, reviews and due dates, a damaged backup changes nothing, and the tokens of the former account are erased |
 | `RwkvEngineTest` | States are cached, updated after an answer, rebuilt after a reset, and abandoned after a second failure. Predictions stay the same |
 | `RwkvReferenceTest` | The model and its inputs give the reference results of its author |
 | `RwkvReleasedModelsTest` | The released models are recognized, and their predictions and intervals make sense |

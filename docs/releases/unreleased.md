@@ -18,6 +18,10 @@
 - The monthly calendar is replaced by the yearly heatmap.
 - The automatic copy made by Android holds your decks and reviews only, so that it fits in the size allowed by Google.
 
+### Removed
+
+- Account, synchronization and *Text Analysis*, which used the servers of the original app. Backup files work as before.
+
 ### Fixed
 
 - Only forgotten review cards count as lapses.
