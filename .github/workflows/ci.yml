@@ -31,6 +31,7 @@ jobs:
           distribution: temurin
           java-version-file: .java-version
           cache: gradle
+          cache-read-only: true # le job APK, qui a le plus de dépendances, l'enregistre
 
       # La version desktop n'est pas distribuée, mais elle sert à essayer l'app sans téléphone
       - name: Unit tests and desktop app
@@ -89,6 +90,7 @@ jobs:
           distribution: temurin
           java-version-file: .java-version
           cache: gradle
+          cache-read-only: true
 
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
 
