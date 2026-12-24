@@ -1,6 +1,6 @@
 object AppVersion {
 
-    const val versionName = "2.2.1"
+    const val versionName = "3.0.0"
 
     // 3.1.2 donne 30102 : Android refuse une mise à jour dont le numéro diminue
     val versionCode: Int = versionName.split(".").map(String::toInt)

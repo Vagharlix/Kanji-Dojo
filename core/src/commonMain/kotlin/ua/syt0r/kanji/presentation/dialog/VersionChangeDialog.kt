@@ -49,6 +49,20 @@ fun VersionChangeDialog(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
+                version("3.0.0", LocalDate(2026, 12, 24)) {
+                    append(
+                        """
+                        - FSRS-7 scheduler, with an optimizer that fits it to your own reviews
+                        - RWKV-Instant and RWKV-Curve schedulers, with a model file that you import
+                        - Settings for the desired retention, the steps, the limits and the order of reviews
+                        - Pass / Fail buttons, to answer with Again and Good only
+                        - Reset the progress of selected cards or of a whole deck
+                        - Yearly heatmap, true retention, review forecast and memory statistics
+                        - Removed the account, the synchronization and Text Analysis
+                        - Restoring a damaged backup no longer destroys the current progress
+                        """.trimIndent()
+                    )
+                }
                 version("2.2.1", LocalDate(2026, 2, 25)) {
                     append(
                         """
