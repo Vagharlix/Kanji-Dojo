@@ -1,0 +1,92 @@
+# Publie une version quand ses notes, docs/releases/X.Y.Z.md, arrivent sur dev.
+# main avance ensuite jusqu'au commit publié : elle ne contient que des versions publiées.
+name: Release
+
+on:
+  push:
+    branches: [dev]
+    paths: ['docs/releases/[0-9]*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Read the version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Corriger les notes d'une version déjà publiée ne la publie pas une seconde fois
+      - id: version
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' buildSrc/src/main/kotlin/AppVersion.kt)
+          if git ls-remote --exit-code origin "refs/tags/v$version" > /dev/null; then
+            echo "::notice::v$version is already published. To publish a new version, change AppVersion.kt too."
+            exit 0
+          fi
+          if [ ! -f "docs/releases/$version.md" ]; then
+            echo "::error::docs/releases/$version.md is missing."
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  apk:
+    name: APK
+    needs: version
+    if: needs.version.outputs.tag != ''
+    uses: ./.github/workflows/apk.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+  publish:
+    name: Publish
+    needs: [version, apk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # crée le tag et la release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: KanjiDojo-FSRS-${{ needs.version.outputs.tag }}.apk
+          skip-decompress: true # un APK est un zip : il serait extrait
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          { cat "docs/releases/${TAG#v}.md"; printf '\n---\n\n'; cat .github/release-install.md; } > notes.md
+          gh release create "$TAG" "KanjiDojo-FSRS-$TAG.apk" THIRD_PARTY_NOTICES.md \
+            --target "$GITHUB_SHA" --title "Kanji Dojo FSRS $TAG" --notes-file notes.md
+
+  # Job séparé : s'il échoue, il se relance seul, sans publier de nouveau
+  main:
+    name: Move main to the released commit
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # avance main
+    steps:
+      # force=false : GitHub refuse l'opération plutôt que de réécrire l'historique de main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$GITHUB_SHA" -F force=false
