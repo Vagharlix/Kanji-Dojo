@@ -23,6 +23,6 @@ The answers were saved correctly and the formulas were right.
 
 ## What still matters
 
-With empty steps and *Same-Day Intervals* on, the model can again ask for less than 12 hours, and the learn ahead limit can show the card early. The default settings avoid it. RWKV-Instant has its own protection: other answers and some time are required before a card is repeated.
+With empty steps and *Same-Day Intervals* on, the model can again ask for less than 12 hours, and the learn ahead limit can show the card early. The default settings avoid it. RWKV-Instant has its own protection: some time must pass before a card is repeated, and other answers too as long as other cards are left.
 
 Check the settings first when someone reports too many repeats.
