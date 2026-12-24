@@ -89,7 +89,6 @@ import kotlin.math.cos
 fun LetterPracticeScreenUI(
     state: State<ScreenState>,
     navigateBack: () -> Unit,
-    navigateToWordFeedback: (JapaneseWord) -> Unit,
     onConfigured: () -> Unit,
     speakKana: (KanaReading) -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,

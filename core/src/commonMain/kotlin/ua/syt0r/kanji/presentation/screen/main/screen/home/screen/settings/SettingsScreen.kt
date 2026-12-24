@@ -2,10 +2,11 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalUriHandler
+import ua.syt0r.kanji.presentation.common.ProjectLinks
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
-import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackTopic
 
 @Composable
 fun SettingsScreen(
@@ -13,14 +14,14 @@ fun SettingsScreen(
     viewModel: SettingsScreenContract.ViewModel = getMultiplatformViewModel()
 ) {
 
+    val uriHandler = LocalUriHandler.current
+
     SettingsScreenUI(
         state = viewModel.state.collectAsState(),
         onBackupButtonClick = {
             mainNavigationState.navigate(MainDestination.Backup)
         },
-        onFeedbackButtonClick = {
-            mainNavigationState.navigate(MainDestination.Feedback(FeedbackTopic.General))
-        },
+        onFeedbackButtonClick = { uriHandler.openUri(ProjectLinks.NEW_ISSUE) },
         onAboutButtonClick = {
             mainNavigationState.navigate(MainDestination.About)
         },

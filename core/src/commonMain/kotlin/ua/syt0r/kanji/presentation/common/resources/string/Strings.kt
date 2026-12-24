@@ -7,7 +7,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
@@ -63,8 +62,6 @@ interface Strings {
     val reminderDialog: ReminderDialogStrings
     val about: AboutStrings
     val backup: BackupStrings
-    val feedback: FeedbackStrings
-    val sponsor: SponsorStrings
 
     val deckPicker: DeckPickerStrings
     val deckDetails: DeckDetailsStrings
@@ -90,23 +87,6 @@ interface TutorialDialogStrings {
     val page4Top: String
     val page4Bottom: String
     val page5: String
-}
-
-interface SponsorStrings {
-    val message: String
-}
-
-interface FeedbackStrings {
-    val title: String
-    val topicTitle: String
-    val topicGeneral: String
-    val topicExpression: (id: Long, screen: FeedbackScreen) -> String
-    val messageLabel: String
-    val messageSupportingText: (messageLength: Int, maxLength: Int) -> String
-        get() = { messageLength, maxLength -> "$messageLength/$maxLength" }
-    val button: String
-    val successMessage: String
-    val errorMessage: (String?) -> String
 }
 
 interface HomeStrings {

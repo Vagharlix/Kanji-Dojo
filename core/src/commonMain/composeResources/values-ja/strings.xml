@@ -183,4 +183,9 @@
     <string name="scheduler_calibration_hint">点をタップすると詳細が表示されます</string>
     <string name="scheduler_calibration_point">%1$s: 予測 %2$d%、実際 %3$d%（%4$d件）</string>
 
+    <string name="sponsor_message">Kanji Dojoは2021年から一人の開発者によって開発され、日本語を学びたいすべての人に無料で公開されています。このアプリはその改変版です。\n\nアプリが役に立ったら、元の開発者への支援をご検討ください。どんな支援も大きな力になります。</string>
+
+    <string name="about_original_app_title">オリジナル版</string>
+    <string name="about_original_app_description">このバージョンのもとになったsyt0r氏のKanji Dojo</string>
+
 </resources>

@@ -15,8 +15,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.DeckPickerScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
-import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
-import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackTopic
 import ua.syt0r.kanji.presentation.screen.main.screen.home.HomeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
@@ -184,21 +182,6 @@ interface MainDestination {
     }
 
     @Serializable
-    data class Feedback(
-        val topic: FeedbackTopic
-    ) : MainDestination {
-
-        @Composable
-        override fun Content(state: MainNavigationState) {
-            FeedbackScreen(
-                feedbackTopic = topic,
-                mainNavigationState = state
-            )
-        }
-
-    }
-
-    @Serializable
     object Sponsor : MainDestination {
 
         @Composable
@@ -302,7 +285,6 @@ val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.DeckPicker::class.configuration(),
     MainDestination.DeckDetails::class.configuration(),
     MainDestination.DeckEdit::class.configuration(),
-    MainDestination.Feedback::class.configuration(),
     MainDestination.Info::class.configuration(),
     MainDestination.LetterPractice::class.configuration(),
     MainDestination.VocabPractice::class.configuration(),

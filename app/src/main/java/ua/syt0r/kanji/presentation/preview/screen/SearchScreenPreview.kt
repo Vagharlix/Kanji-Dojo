@@ -23,8 +23,7 @@ private fun GenericPreview(
             onRadicalsSelected = {},
             onCharacterClick = {},
             onWordClick = {},
-            onScrolledToEnd = {},
-            onWordFeedback = {}
+            onScrolledToEnd = {}
         )
     }
 }

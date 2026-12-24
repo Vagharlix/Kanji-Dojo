@@ -51,8 +51,6 @@ object JapaneseStrings : Strings {
     override val reminderDialog: ReminderDialogStrings = JapaneseReminderDialogStrings
     override val about: AboutStrings = JapaneseAboutStrings
     override val backup: BackupStrings = JapaneseBackupStrings
-    override val feedback: FeedbackStrings = JapaneseFeedbackStrings
-    override val sponsor: SponsorStrings = JapaneseSponsorStrings
 
     override val deckPicker: DeckPickerStrings = JapaneseDeckPickerStrings
     override val deckEdit: DeckEditStrings = JapaneseDeckEditStrings
@@ -320,7 +318,7 @@ object JapaneseAboutStrings : AboutStrings {
     override val versionChangesTitle: String = "変更履歴"
     override val versionChangesDescription: String = "アプリの変更履歴"
     override val versionChangesButton: String = "閉じる"
-    override val githubDescription: String = "ソースコード、バグ報告、議論"
+    override val githubDescription: String = "ソースコード、バグ報告"
     override val creditsTitle: String = "クレジット"
     override val creditsDescription: String = "使用されるライブラリとデータソース"
 }
@@ -341,17 +339,6 @@ object JapaneseBackupStrings : BackupStrings {
     override val restoreApplyButton: String = "リストア"
     override val completeMessage: String = "完了"
 }
-
-object JapaneseFeedbackStrings : FeedbackStrings by EnglishFeedbackStrings {
-    override val title: String = "フィードバック"
-    override val topicTitle: String = "トピック"
-    override val messageLabel: String = "ここにフィードバックを入力してください"
-    override val button: String = "送信"
-    override val successMessage: String = "フィードバックを送信しました"
-    override val errorMessage: (String?) -> String = { "エラー: $it" }
-}
-
-object JapaneseSponsorStrings : SponsorStrings by EnglishSponsorStrings
 
 object JapaneseDeckPickerStrings : DeckPickerStrings {
 

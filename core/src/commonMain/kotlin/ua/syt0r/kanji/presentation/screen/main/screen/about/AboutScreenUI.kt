@@ -27,7 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.BuildConfig
+import ua.syt0r.kanji.Res
+import ua.syt0r.kanji.about_original_app_description
+import ua.syt0r.kanji.about_original_app_title
+import ua.syt0r.kanji.presentation.common.ProjectLinks
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.dialog.VersionChangeDialog
 
@@ -81,7 +86,7 @@ fun AboutScreenUI(
             AboutTextRow(
                 title = resolveString { about.githubTitle },
                 subtitle = resolveString { about.githubDescription },
-                onClick = { openLink(KanjiDojoGithubLink) }
+                onClick = { openLink(ProjectLinks.REPOSITORY) }
             )
 
             var shouldShowVersionChangeDialog by remember { mutableStateOf(false) }
@@ -99,6 +104,12 @@ fun AboutScreenUI(
                 title = resolveString { about.creditsTitle },
                 subtitle = resolveString { about.creditsDescription },
                 onClick = navigateToCredits
+            )
+
+            AboutTextRow(
+                title = stringResource(Res.string.about_original_app_title),
+                subtitle = stringResource(Res.string.about_original_app_description),
+                onClick = { openLink(ProjectLinks.ORIGINAL_APP) }
             )
 
         }

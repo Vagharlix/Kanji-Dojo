@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
@@ -48,8 +47,7 @@ fun VocabPracticeReadingPickerUI(
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
-    onNextClick: (PracticeAnswer) -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onNextClick: (PracticeAnswer) -> Unit
 ) {
 
     Column(

@@ -14,7 +14,6 @@ import kotlinx.datetime.format
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.withClickableUrl
-import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.RetentionPeriod
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.StabilityBucket
 import kotlin.time.Duration
@@ -53,8 +52,6 @@ object EnglishStrings : Strings {
     override val reminderDialog: ReminderDialogStrings = EnglishReminderDialogStrings
     override val about: AboutStrings = EnglishAboutStrings
     override val backup: BackupStrings = EnglishBackupStrings
-    override val feedback: FeedbackStrings = EnglishFeedbackStrings
-    override val sponsor: SponsorStrings = EnglishSponsorStrings
 
     override val deckPicker: DeckPickerStrings = EnglishDeckPickerStrings
     override val deckEdit: DeckEditStrings = EnglishDeckEditStrings
@@ -325,7 +322,7 @@ object EnglishAboutStrings : AboutStrings {
     override val versionChangesDescription: String = "App changes history"
     override val versionChangesButton: String = "Close"
     override val githubTitle: String = "GitHub"
-    override val githubDescription: String = "Source code, bug reports, discussions"
+    override val githubDescription: String = "Source code and bug reports"
     override val creditsTitle: String = "Credits"
     override val creditsDescription: String = "Used libraries and data sources"
 }
@@ -345,37 +342,6 @@ object EnglishBackupStrings : BackupStrings {
         "Note! All current progress will be replaced with the progress from the selected backup"
     override val restoreApplyButton: String = "Restore"
     override val completeMessage: String = "Done"
-}
-
-object EnglishFeedbackStrings : FeedbackStrings {
-    override val title: String = "Feedback"
-    override val topicTitle: String = "Topic"
-    override val topicGeneral: String = "General"
-    override val topicExpression: (id: Long, screen: FeedbackScreen) -> String = { id, screen ->
-        val screenName: String = when (screen) {
-            FeedbackScreen.WritingPractice -> "Writing practice"
-            FeedbackScreen.ReadingPractice -> "Reading practice"
-            FeedbackScreen.Search -> "Search"
-            FeedbackScreen.CharacterInfo -> "Letter info"
-            FeedbackScreen.VocabPractice -> "Vocab practice"
-        }
-        "$screenName, expression $id"
-    }
-    override val messageLabel: String = "Enter feedback here"
-    override val button: String = "Send"
-    override val successMessage: String = "Feedback sent"
-    override val errorMessage: (String?) -> String = { "Error: $it" }
-}
-
-object EnglishSponsorStrings : SponsorStrings {
-    override val message: String = """
-        Development of Kanji Dojo started in 2021 by a single person and it remains free for all users who want to learn Japanese
-        
-        If you find the app useful please consider supporting this project financially, every contribution counts
-        
-        Financial support will allow me to focus more on development, bring extra features, add more voiced content and translations
-    """.trimIndent()
-
 }
 
 object EnglishDeckPickerStrings : DeckPickerStrings {
