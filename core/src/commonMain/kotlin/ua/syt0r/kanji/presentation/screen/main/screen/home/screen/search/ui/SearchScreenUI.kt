@@ -88,8 +88,7 @@ fun SearchScreenUI(
     onRadicalsSelected: (Set<String>) -> Unit,
     onCharacterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onScrolledToEnd: () -> Unit,
-    onWordFeedback: (JapaneseWord) -> Unit
+    onScrolledToEnd: () -> Unit
 ) {
 
     val coroutineScope = rememberCoroutineScope()

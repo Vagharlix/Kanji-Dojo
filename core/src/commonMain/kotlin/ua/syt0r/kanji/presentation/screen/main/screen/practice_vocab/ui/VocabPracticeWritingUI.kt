@@ -55,7 +55,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
@@ -76,8 +75,7 @@ fun VocabPracticeWritingUI(
     reviewState: VocabReviewState.Writing,
     answers: PracticeAnswers,
     answerSelected: (PracticeAnswer) -> Unit,
-    onInfoClick: () -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onInfoClick: () -> Unit
 ) {
 
     AutoSwitchSelectedItemLaunchedEffect(reviewState)

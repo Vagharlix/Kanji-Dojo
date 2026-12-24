@@ -1,9 +1,5 @@
 package ua.syt0r.kanji.core
 
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.HttpClientEngineFactory
-import io.ktor.client.engine.cio.CIO
-import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
@@ -14,10 +10,6 @@ import ua.syt0r.kanji.core.backup.BackupRestoreCompletionNotifier
 import ua.syt0r.kanji.core.backup.BackupRestoreEventsProvider
 import ua.syt0r.kanji.core.backup.BackupRestoreObservable
 import ua.syt0r.kanji.core.backup.DefaultBackupManager
-import ua.syt0r.kanji.core.feedback.DefaultFeedbackManager
-import ua.syt0r.kanji.core.feedback.DefaultFeedbackUserDataProvider
-import ua.syt0r.kanji.core.feedback.FeedbackManager
-import ua.syt0r.kanji.core.feedback.FeedbackUserDataProvider
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.DefaultCharacterClassifier
 import ua.syt0r.kanji.core.srs.applySrsDefinitions
@@ -93,30 +85,6 @@ val coreModule = module {
     }
 
     single<CharacterClassifier> { DefaultCharacterClassifier(appDataRepository = get()) }
-
-    single<Json> { Json.Default }
-
-    factory<HttpClientEngineFactory<*>> { CIO }
-
-    single<HttpClient> { HttpClient(get<HttpClientEngineFactory<*>>()) }
-
-    single<NetworkApi> {
-        DefaultNetworkApi(
-            httpClient = get(),
-            json = Json { ignoreUnknownKeys = true }
-        )
-    }
-
-    factory<FeedbackManager> {
-        DefaultFeedbackManager(
-            networkApi = get(),
-            userDataProvider = get()
-        )
-    }
-
-    factory<FeedbackUserDataProvider> {
-        DefaultFeedbackUserDataProvider()
-    }
 
     single {
         VocabCardResolver(

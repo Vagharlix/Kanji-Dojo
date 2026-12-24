@@ -62,6 +62,10 @@ Restoring reads the whole archive first, then writes the database next to the cu
 
 Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.xml`. The cloud copy holds the learner's database alone: the dictionary is over Google's limit of 25 MB, and the settings file says whether the daily reminder is on, which is tied to one phone. After such a restore, custom FSRS parameters must be set again. A direct transfer between two phones copies everything.
 
+## Network
+
+The app makes no request itself and doesn't have the `INTERNET` permission. Links open in the browser. The addresses of this repository and of the original app are in `ProjectLinks`.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on pull requests to `dev` and on `dev`, with three parallel jobs:

@@ -17,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -52,7 +51,6 @@ fun VocabPracticeScreenUI(
     onNext: (PracticeAnswer) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
-    onFeedback: (JapaneseWord) -> Unit,
     navigateBack: () -> Unit,
     finishPractice: () -> Unit
 ) {
@@ -118,8 +116,7 @@ fun VocabPracticeScreenUI(
                         onFlashcardAnswerRevealClick = onFlashcardAnswerRevealClick,
                         onAnswerSelected = onReadingPickerAnswerSelected,
                         onNextClick = onNext,
-                        onInfoClick = onInfoClick,
-                        onFeedbackClick = onFeedback
+                        onInfoClick = onInfoClick
                     )
                 }
 
@@ -216,8 +213,7 @@ private fun ScreenReview(
     onFlashcardAnswerRevealClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onInfoClick: (VocabReviewState) -> Unit,
-    onFeedbackClick: (JapaneseWord) -> Unit
+    onInfoClick: (VocabReviewState) -> Unit
 ) {
 
     Box(
@@ -241,8 +237,7 @@ private fun ScreenReview(
                     answers = reviewState.answers,
                     onAnswerSelected = onAnswerSelected,
                     onNextClick = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) },
-                    onFeedbackClick = onFeedbackClick
+                    onInfoClick = { onInfoClick(currentState) }
                 )
             }
 
@@ -251,8 +246,7 @@ private fun ScreenReview(
                     reviewState = currentState,
                     answers = reviewState.answers,
                     answerSelected = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) },
-                    onFeedbackClick = onFeedbackClick
+                    onInfoClick = { onInfoClick(currentState) }
                 )
             }
         }

@@ -63,7 +63,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableColumn
 import ua.syt0r.kanji.Res
@@ -76,7 +75,6 @@ import ua.syt0r.kanji.general_dashboard_downloads
 import ua.syt0r.kanji.general_dashboard_header_reviews
 import ua.syt0r.kanji.general_dashboard_header_streak_current
 import ua.syt0r.kanji.general_dashboard_header_streak_longest
-import ua.syt0r.kanji.general_dashboard_social
 import ua.syt0r.kanji.general_dashboard_study_target_daily_limit
 import ua.syt0r.kanji.general_dashboard_study_target_edit
 import ua.syt0r.kanji.general_dashboard_study_target_empty
@@ -115,8 +113,7 @@ fun GeneralDashboardScreenUI(
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
     navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
-    downloadsClick: () -> Unit,
-    socialClick: (SocialButton) -> Unit
+    downloadsClick: () -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -155,10 +152,6 @@ fun GeneralDashboardScreenUI(
         )
 
         ScreenDivider()
-
-        SocialButton(
-            selected = socialClick
-        )
 
         AppListItem(
             onClick = downloadsClick,
@@ -241,33 +234,6 @@ private fun StudyTargetsEditDialog(
                 }
             ) {
                 Text(stringResource(Res.string.dialog_apply))
-            }
-        }
-    )
-}
-
-@Composable
-private fun SocialButton(selected: (SocialButton) -> Unit) {
-    var showDropdown by rememberSaveable { mutableStateOf(false) }
-
-    AppListItem(
-        onClick = { showDropdown = true },
-        headlineContent = { Text(stringResource(Res.string.general_dashboard_social)) },
-        trailingContent = {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
-            AppDropdownMenu(
-                expanded = showDropdown,
-                onDismissRequest = { showDropdown = false }
-            ) {
-                SocialButton.entries.forEach {
-                    AppDropdownMenuItem(
-                        onClick = { selected(it) },
-                        content = {
-                            Icon(painterResource(it.icon), null)
-                            Text(stringResource(it.title))
-                        }
-                    )
-                }
             }
         }
     )

@@ -57,8 +57,9 @@ kotlin {
                 implementation(libs.wanakana.core)
                 implementation(libs.okio)
 
-                api(libs.ktor.client.core)
-                implementation(libs.ktor.client.cio)
+                // Flux de fichiers et adresses des liens ; l'app ne se connecte à aucun serveur
+                api(libs.ktor.io)
+                implementation(libs.ktor.http)
 
                 api(libs.aboutlibraries.core)
 
@@ -141,12 +142,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-
-    buildTypes {
-        getByName("release") {
-            consumerProguardFile("consumer-rules.pro")
-        }
     }
 
 }

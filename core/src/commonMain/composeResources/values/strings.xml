@@ -28,12 +28,8 @@
     <string name="general_dashboard_study_target_no_decks">No decks. Click to create</string>
     <string name="general_dashboard_study_target_nothing_left">Nothing left to study today</string>
 
-    <string name="general_dashboard_social">Social</string>
     <string name="general_dashboard_downloads">Downloads</string>
     <string name="general_dashboard_tutorial">Tutorial</string>
-
-    <string name="social_discord">Discord</string>
-    <string name="social_youtube">YouTube</string>
 
     <string name="setting_daily_reset_time_item">Daily Reset Time</string>
     <string name="setting_desired_retention_item">Desired Retention</string>
@@ -116,24 +112,10 @@
     <string name="vocab_card_invalid_kana">Kana reading is empty</string>
     <string name="vocab_card_invalid_meaning">Meaning is empty</string>
 
-    <string name="sponsor_recent_donations_title">Recent Donations</string>
-    <string name="sponsor_recent_donations_error">Error: %1$s</string>
+    <string name="sponsor_message">Kanji Dojo has been developed since 2021 by a single person, who keeps it free for everyone who wants to learn Japanese. This app is a modified edition of it.\n\nIf you find it useful, please consider supporting the original developer: every contribution counts.</string>
 
-    <string-array name="sponsor_recent_donations_messages">
-        <item>A generous soul donated %1$s¥! Much appreciated!</item>
-        <item>A kind user donated %1$s¥! May your kanji mastery flourish.</item>
-        <item>Someone just donated %1$s¥! More kanji knowledge for everyone!</item>
-        <item>Someone just dropped %1$s¥ into the donation box! ありがとう!</item>
-        <item>Someone contributed %1$s¥! It will help spreading kanji knowledge even more!</item>
-        <item>A generous supporter donated %1$s¥! Keeping the dojo open for all.</item>
-        <item>Thanks to a %1$s¥ donation, Kanji Dojo continues to grow!</item>
-        <item>A generous donation of %1$s¥! More kanji, fewer paywalls!</item>
-        <item>Even kanji radicals appreciate radical generosity—thanks for %1$s¥!</item>
-        <item>Heroes like you keep this dojo free—thank you for %1$s¥!</item>
-        <item>Kanji Dojo bows in gratitude for your %1$s¥ contribution!</item>
-        <item>Someone’s generosity added %1$s¥ to the fund!</item>
-        <item>A diligent learner contributed %1$s¥! May your reviews always be correct.</item>
-    </string-array>
+    <string name="about_original_app_title">Original app</string>
+    <string name="about_original_app_description">Kanji Dojo by syt0r, which this edition is based on</string>
 
     <string name="info_no_data_letter">No data found for letter %1$s</string>
     <string name="info_no_data_vocab">No data found for vocab %1$s</string>
