@@ -43,8 +43,4 @@ object AppAssets {
         expectedAssets = listOf(kanaVoiceWav)
     )
 
-    val IosAssetsLocation = AssetLocation(
-        expectedAssets = listOf(kanaVoiceWav)
-    )
-
 }

@@ -17,9 +17,6 @@ kotlin {
 
     jvm()
     androidTarget()
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
 
     // javaMain : le code Java commun à Android et au desktop
     applyDefaultHierarchyTemplate {
@@ -102,12 +99,6 @@ kotlin {
                 implementation(libs.sqldelight.jvm.sqlite.driver)
             }
         }
-        iosMain {
-            dependencies {
-                implementation(libs.sqldelight.native.sqlite.driver)
-                implementation(libs.ktor.client.darwin)
-            }
-        }
     }
 }
 
@@ -177,13 +168,6 @@ buildConfig {
     }
 
     sourceSets.getByName("jvmMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceWav.fileName
-        )
-    }
-
-    sourceSets.getByName("iosMain") {
         buildConfigField(
             name = kanaVoiceFieldName,
             value = AppAssets.kanaVoiceWav.fileName

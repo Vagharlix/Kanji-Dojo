@@ -27,4 +27,4 @@ pluginManagement {
 }
 
 rootProject.name = "kanji-dojo"
-include(":app", ":iosApp", ":desktopApp", ":core", ":mediaGenerator")
+include(":app", ":desktopApp", ":core")

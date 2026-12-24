@@ -51,8 +51,7 @@ open class PrepareAssetsTask : DefaultTask() {
 
         Common(AppAssets.CommonAssetsLocation),
         Android(AppAssets.AndroidAssetsLocation),
-        Jvm(AppAssets.DesktopAssetsLocation),
-        iOS(AppAssets.IosAssetsLocation);
+        Jvm(AppAssets.DesktopAssetsLocation);
 
         val title: String = "${name.lowercase()}Main"
 
