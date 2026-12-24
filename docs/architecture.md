@@ -89,7 +89,7 @@ A step that fails stops the next ones, so `main` never holds a version that isn'
 The signing key is in two repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Only the signing step reads them, after Gradle has finished. The owner keeps the key file: without it, no installed app can be updated. It was made with:
 
 ```bash
-keytool -genkeypair -storetype PKCS12 -keystore kanji-dojo.keystore -alias kanji-dojo -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Kanji Dojo FSRS"
+openssl req -x509 -newkey rsa:4096 -sha256 -days 10000 -noenc -subj "/CN=Kanji Dojo FSRS" -keyout - -out - | openssl pkcs12 -export -name kanji-dojo -out kanji-dojo.keystore
 ```
 
 The version code follows from the version: 3.1.2 gives 30102.
