@@ -24,6 +24,8 @@ sonar {
     properties {
         property("sonar.organization", "vagharlix")
         property("sonar.projectKey", "Vagharlix_Kanji-Dojo")
+        // La couverture n'est pas mesurée : sans cette ligne, elle compte pour 0 %
+        property("sonar.coverage.exclusions", "**/*")
     }
 }
 
