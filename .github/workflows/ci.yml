@@ -1,0 +1,96 @@
+# Contrôle de chaque PR vers dev, puis de dev après la fusion.
+# Les actions sont épinglées sur un commit : une étiquette de version peut être déplacée.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: gradle
+
+      # La version desktop n'est pas distribuée, mais elle sert à essayer l'app sans téléphone
+      - name: Unit tests and desktop app
+        run: ./gradlew :core:jvmTest :desktopApp:assemble
+
+  apk:
+    name: APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: gradle
+
+      - name: Build
+        run: ./gradlew :app:assembleFdroidOptimized
+
+      # Sur une PR, github.sha est un commit de fusion temporaire : le nom porte celui de la branche
+      - name: Name after the commit
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: mv app/build/outputs/apk/fdroid/optimized/*.apk "KanjiDojo-FSRS-${COMMIT::7}.apk"
+
+      # Sans archive : le téléphone télécharge directement l'APK
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: KanjiDojo-FSRS-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+  sonarqube:
+    name: SonarQube analysis
+    # GitHub ne donne pas d'identité aux PR venues d'un fork : l'analyse y échouerait toujours
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # jeton SonarQube de 30 minutes, à la place d'un secret enregistré
+    steps:
+      # Tout l'historique : SonarQube y lit quelles lignes sont nouvelles
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: gradle
+
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+      - name: Analyze
+        run: ./gradlew sonar
