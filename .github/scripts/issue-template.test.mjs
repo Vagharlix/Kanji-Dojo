@@ -27,6 +27,11 @@ test('une section vide ou absente est signalée', () => {
   assert.deepEqual(missingSections(null), SECTIONS)
 })
 
+test('un sous-titre fait partie de sa section', () => {
+  const body = filled.replace('### Debug log\n\nSome text.\n', '### Debug log\n\n#### Device\n\nPixel 8\n')
+  assert.deepEqual(missingSections(body), [])
+})
+
 function fakeGithub() {
   const calls = []
   const record = (name) => async (args) => calls.push([name, args])

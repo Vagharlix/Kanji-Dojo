@@ -14,14 +14,16 @@ const EXEMPT = new Set(['OWNER', 'MEMBER', 'COLLABORATOR'])
 
 const normalize = (title) => title.trim().replace(/\s+/g, ' ').toLowerCase()
 
-// sections absentes ou vides, dans l'ordre du modèle
+const TITLES = new Set(SECTIONS.map(normalize))
+
+// sections absentes ou vides, dans l'ordre du modèle ; les autres titres sont du contenu
 export function missingSections(body) {
   const text = (body ?? '').replace(/<!--[\s\S]*?-->/g, '')
   const content = new Map()
   let current = null
   for (const line of text.split(/\r?\n/)) {
     const heading = /^#{1,6}\s+(\S.*)$/.exec(line)
-    if (heading) {
+    if (heading && TITLES.has(normalize(heading[1]))) {
       current = normalize(heading[1])
       if (!content.has(current)) content.set(current, '')
     } else if (current !== null) {
