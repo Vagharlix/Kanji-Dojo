@@ -83,7 +83,6 @@ import ua.syt0r.kanji.general_dashboard_study_target_empty
 import ua.syt0r.kanji.general_dashboard_study_target_no_decks
 import ua.syt0r.kanji.general_dashboard_study_target_nothing_left
 import ua.syt0r.kanji.general_dashboard_study_target_title
-import ua.syt0r.kanji.general_dashboard_text_analysis
 import ua.syt0r.kanji.general_dashboard_tutorial
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
@@ -117,8 +116,7 @@ fun GeneralDashboardScreenUI(
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
     navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
     downloadsClick: () -> Unit,
-    socialClick: (SocialButton) -> Unit,
-    textAnalysisClick: () -> Unit
+    socialClick: (SocialButton) -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -157,12 +155,6 @@ fun GeneralDashboardScreenUI(
         )
 
         ScreenDivider()
-
-        AppListItem(
-            onClick = textAnalysisClick,
-            headlineContent = { Text(stringResource(Res.string.general_dashboard_text_analysis)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
-        )
 
         SocialButton(
             selected = socialClick

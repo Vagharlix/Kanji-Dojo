@@ -21,7 +21,10 @@ class DefaultUserPreferencesMigrationManager(
 ) : UserPreferencesMigrationManager {
 
     companion object {
-        val DefaultMigrations: List<DataMigration<Preferences>> = listOf(DailyLimitDataMigration)
+        val DefaultMigrations: List<DataMigration<Preferences>> = listOf(
+            DailyLimitDataMigration,
+            AccountDataMigration
+        )
     }
 
     override suspend fun migrate() {
@@ -97,6 +100,26 @@ private object DailyLimitDataMigration : DataMigration<Preferences> {
 
         return mutablePreferences
     }
+
+    override suspend fun cleanUp() {}
+
+}
+
+/** Efface ce que l'ancien compte avait laissé, dont ses jetons de connexion. */
+private object AccountDataMigration : DataMigration<Preferences> {
+
+    private val accountKeys = setOf(
+        "refresh_token", "id_token", "user_info", "subscription_alert",
+        "local_data_id", "local_data_timestamp", "last_synced_data_info_json"
+    )
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.asMap().keys.any { it.name in accountKeys }
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply {
+            asMap().keys.filter { it.name in accountKeys }.forEach { minusAssign(it) }
+        }
 
     override suspend fun cleanUp() {}
 

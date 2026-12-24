@@ -2,17 +2,11 @@ package ua.syt0r.kanji.core.user_data.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.edit
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.suspended_property.DataStoreSuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.NullableDataStoreSuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyType
-import ua.syt0r.kanji.core.time.TimeUtils
 
 interface PreferencesManager {
 
@@ -30,9 +24,7 @@ interface BackupPropertiesHolder {
 
 class DataStorePreferencesManager(
     private val dataStore: DataStore<androidx.datastore.preferences.core.Preferences>,
-    private val timeUtils: TimeUtils,
-    private val migrationManager: UserPreferencesMigrationManager,
-    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
+    private val migrationManager: UserPreferencesMigrationManager
 ) : PreferencesManager,
     BackupPropertiesHolder,
     SuspendedPropertyCreatorScope {
@@ -58,7 +50,6 @@ class DataStorePreferencesManager(
         key: String,
         enableBackup: Boolean,
         saveInitialValue: Boolean,
-        affectSync: Boolean,
         initialValue: () -> T1
     ): SuspendedProperty<T1> {
         val property = DataStoreSuspendedProperty(
@@ -70,7 +61,6 @@ class DataStorePreferencesManager(
         )
 
         if (enableBackup) _backupProperties.add(property)
-        if (affectSync) coroutineScope.launch { handleSyncAffectingPropertyUpdate(property) }
         return property
     }
 
@@ -79,7 +69,6 @@ class DataStorePreferencesManager(
         key: String,
         enableBackup: Boolean,
         saveInitialValue: Boolean,
-        affectSync: Boolean,
         initialValue: () -> T1?
     ): SuspendedProperty<T1?> {
         val property = NullableDataStoreSuspendedProperty(
@@ -91,14 +80,7 @@ class DataStorePreferencesManager(
         )
 
         if (enableBackup) _backupProperties.add(property)
-        if (affectSync) coroutineScope.launch { handleSyncAffectingPropertyUpdate(property) }
         return property
-    }
-
-    private suspend fun handleSyncAffectingPropertyUpdate(property: SuspendedProperty<*>) {
-        property.onModified
-            .onEach { appPreferences.localDataTimestamp.set(timeUtils.now()) }
-            .collect()
     }
 
 }

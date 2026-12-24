@@ -10,9 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -20,9 +18,6 @@ import org.junit.BeforeClass
 import org.junit.Test
 import org.koin.compose.koinInject
 import org.koin.core.context.startKoin
-import org.koin.dsl.module
-import ua.syt0r.kanji.core.sync.SyncFeatureState
-import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.di.appModules
 import ua.syt0r.kanji.mediaGenerator.ScreenshotColumn
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
@@ -84,14 +79,7 @@ class ScreenshotTests {
         @BeforeClass
         @JvmStatic
         fun setup() {
-            val testModule = module {
-                single<SyncManager> {
-                    mockk {
-                        every { state } returns MutableStateFlow(SyncFeatureState.Disabled)
-                    }
-                }
-            }
-            startKoin { modules(appModules.plus(testModule)) }
+            startKoin { modules(appModules) }
         }
 
     }

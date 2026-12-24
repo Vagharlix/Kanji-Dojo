@@ -2,7 +2,7 @@
 <!--
     Sauvegarde automatique d'Android 12 et plus : seulement la progression. Avec le dictionnaire,
     l'app dépasse la taille autorisée par Google. Les réglages n'y sont pas, car leur fichier
-    contient les jetons du compte.
+    dit si le rappel quotidien est actif, ce qui ne vaut que pour un téléphone.
     Sans règle pour lui, le transfert direct entre deux téléphones copie toujours tout.
 -->
 <data-extraction-rules>

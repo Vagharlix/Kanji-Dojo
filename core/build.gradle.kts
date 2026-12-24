@@ -63,7 +63,6 @@ kotlin {
 
                 api(libs.ktor.client.core)
                 implementation(libs.ktor.client.cio)
-                implementation(libs.ktor.client.auth)
 
                 api(libs.aboutlibraries.core)
 
@@ -101,7 +100,6 @@ kotlin {
             dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
-                implementation(libs.ktor.server.netty)
             }
         }
         iosMain {

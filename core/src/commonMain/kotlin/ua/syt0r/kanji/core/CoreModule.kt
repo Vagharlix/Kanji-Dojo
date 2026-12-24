@@ -1,5 +1,8 @@
 package ua.syt0r.kanji.core
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.engine.cio.CIO
 import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -20,7 +23,6 @@ import ua.syt0r.kanji.core.feedback.FeedbackUserDataProvider
 import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.DefaultCharacterClassifier
 import ua.syt0r.kanji.core.srs.applySrsDefinitions
-import ua.syt0r.kanji.core.sync.addSyncDefinitions
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.core.time.DefaultTimeUtils
 import ua.syt0r.kanji.core.time.TimeUtils
@@ -37,9 +39,6 @@ import ua.syt0r.kanji.core.user_data.preferences.UserPreferencesMigrationManager
 val coreModule = module {
 
     applySrsDefinitions()
-    addNetworkClientsDefinitions()
-    addSyncDefinitions()
-    addAccountDefinitions()
     addUserDataDatabaseDefinitions()
 
     single<AnalyticsManager> { PrintAnalyticsManager() }
@@ -52,8 +51,7 @@ val coreModule = module {
     factory<PreferencesBackupManager> {
         DefaultPreferencesBackupManager(
             preferencesManager = get(),
-            backupPropertiesHolder = get(),
-            timeUtils = get()
+            backupPropertiesHolder = get()
         )
     }
 
@@ -66,8 +64,7 @@ val coreModule = module {
     single {
         DataStorePreferencesManager(
             dataStore = get(),
-            migrationManager = get(),
-            timeUtils = get()
+            migrationManager = get()
         )
     } binds arrayOf(
         PreferencesManager::class,
@@ -102,9 +99,13 @@ val coreModule = module {
 
     single<Json> { Json.Default }
 
+    factory<HttpClientEngineFactory<*>> { CIO }
+
+    single<HttpClient> { HttpClient(get<HttpClientEngineFactory<*>>()) }
+
     single<NetworkApi> {
         DefaultNetworkApi(
-            networkClients = get(),
+            httpClient = get(),
             json = Json { ignoreUnknownKeys = true }
         )
     }

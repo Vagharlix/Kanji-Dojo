@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -95,13 +94,6 @@ object LocalTimeSuspendedPropertyType : SuspendedPropertyType.Wrapper<LocalTime,
     override fun convertToBacking(value: LocalTime): Int = value.toSecondOfDay()
     override fun convertToExposed(value: Int): LocalTime = LocalTime.fromSecondOfDay(value)
 }
-
-object InstantSuspendedPropertyType : SuspendedPropertyType.Wrapper<Instant, Long> {
-    override val backingPropertyType: SuspendedPropertyType.Raw<Long> = LongSuspendedPropertyType
-    override fun convertToBacking(value: Instant): Long = value.toEpochMilliseconds()
-    override fun convertToExposed(value: Long): Instant = Instant.fromEpochMilliseconds(value)
-}
-
 
 inline fun <reified T> jsonPojoSuspendedPropertyType(): JsonPojoSuspendedPropertyType<T> {
     val json = Json.Default
