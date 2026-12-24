@@ -34,17 +34,16 @@ class DeepLinkHandler(
                         if (data != null) {
                             MainDestination.Account(data)
                         } else {
-                            Logger.d("Couldn't parse deep link $it")
+                            Logger.d("Couldn't parse the sign-in link")
                             null
                         }
                     }
 
                     else -> {
-                        Logger.d("Unsupported deeplink[$it]")
+                        Logger.d("Unsupported deep link")
                         null
                     }
                 }
-                Logger.d("Navigating from deep link to destination[$it]")
                 destination?.let { navigationState.navigateToTop(it) }
             }
         }

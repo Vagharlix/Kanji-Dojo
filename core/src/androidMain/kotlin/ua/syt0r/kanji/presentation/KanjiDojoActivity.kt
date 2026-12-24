@@ -8,7 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import org.koin.android.ext.android.inject
-import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
 
@@ -23,7 +22,6 @@ open class KanjiDojoActivity : AppCompatActivity() {
         enableEdgeToEdge()
         themeManager.invalidate()
 
-        Logger.d("intentData[${intent.dataString}]")
         intent.dataString?.let { deepLinkHandler.notifyDeepLink(it) }
 
         setContent {
@@ -36,7 +34,6 @@ open class KanjiDojoActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Logger.d("intentData[${intent.dataString}]")
         intent.dataString?.let { deepLinkHandler.notifyDeepLink(it) }
     }
 

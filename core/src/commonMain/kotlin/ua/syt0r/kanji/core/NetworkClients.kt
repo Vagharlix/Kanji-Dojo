@@ -100,9 +100,7 @@ class DefaultNetworkClients(
                     put("grant_type", "refresh_token")
                     put("refresh_token", refreshToken)
                 }
-                val payloadJson = Json.encodeToString(payload)
-                Logger.d("payload[$payloadJson]")
-                setBody(payloadJson)
+                setBody(Json.encodeToString(payload))
             }
 
             Logger.d("response status[${response.status}]")
@@ -116,7 +114,8 @@ class DefaultNetworkClients(
                 refreshToken = refreshToken
             )
         }.getOrElse {
-            Logger.d("Id Token refreshing error [$it]")
+            // Le message d'une erreur peut citer la réponse, donc un jeton
+            Logger.d("Id Token refreshing error [${it::class.simpleName}]")
             null
         }
 
