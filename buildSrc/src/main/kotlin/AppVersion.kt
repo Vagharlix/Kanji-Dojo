@@ -6,7 +6,4 @@ object AppVersion {
     val versionCode: Int = versionName.split(".").map(String::toInt)
         .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
 
-    // Requires 3 numbers
-    const val desktopAppVersion = versionName
-
 }
