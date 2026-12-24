@@ -42,17 +42,23 @@ One test class:
 
 Some tests compare RWKV with reference results, and do nothing without files that can't be distributed. [The jvmTest README](core/src/jvmTest/README.md) explains how to run them.
 
+Tests of the bot that closes incomplete issues, with Node.js 22 or newer:
+
+```bash
+node --test .github/scripts/*.test.mjs
+```
+
 CI also runs a SonarQube analysis of every pull request opened from this repository.
 
 ## Pull requests
 
 - Branch from `dev` and target `dev`. GitHub proposes `main` by default: change it.
 - Use a conventional title (`feat`, `fix`, `chore`, `docs`, `ci`, `style`, `refactor`, `test`, `perf`).
-- Give the problem and the change, the benefit, the scope and trade-offs, and each command you ran with its result. Say what you did not check.
+- Fill in [the template](.github/PULL_REQUEST_TEMPLATE.md), with each command you ran and its result. Say what you did not check.
 - Add screenshots of visible changes.
 - Update the documentation the change affects, and [docs/releases/unreleased.md](docs/releases/unreleased.md) when users can see the change.
 - The APK of each pull request is attached to its CI run, for people signed in to GitHub.
 
 ## Reporting bugs
 
-Open an issue with what happens, why it is a problem, and what you expected. Add the version shown in *About*, the device and, for scheduling, the selected scheduler and its settings. Never include a backup file, a token or an email address.
+Open an issue and fill in every section of the template. An issue with a missing or empty section is closed automatically: open a new one with every section filled in. Never include a backup file, a token or an email address.

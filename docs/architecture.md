@@ -61,6 +61,8 @@ Settings are properties of `AppPreferences` and `PracticePreferences`, each with
 - **APK**: the `fdroidOptimized` APK, attached to the run for 30 days.
 - **SonarQube analysis**: with a token that lasts 30 minutes, so no secret is stored. Skipped for pull requests from forks.
 
+`.github/workflows/issue-template.yml` closes a new issue when a section of the template is missing or empty, except for the owner and collaborators. Its script is tested when it changes.
+
 `dependabot.yml` asks for grouped updates once a month, into `dev`. GitHub reads that file, the issue templates and the displayed README on `main`: a change to them has no effect before the next release.
 
 There is no release workflow yet. It comes with version 3.0.0.
