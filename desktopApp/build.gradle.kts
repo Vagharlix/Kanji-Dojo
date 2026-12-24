@@ -1,11 +1,9 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.compose.reload.ComposeHotRun
 
 plugins {
     kotlin("multiplatform")
     kotlin("plugin.compose")
     id("org.jetbrains.compose")
-    id("org.jetbrains.compose.hot-reload")
     id("com.mikepenz.aboutlibraries.plugin")
 }
 
@@ -65,11 +63,6 @@ compose.desktop {
 
         }
     }
-}
-
-tasks.withType<ComposeHotRun>().configureEach {
-    mainClass.set(mainClassKt)
-    javaLauncher
 }
 
 compose.resources {

@@ -1,15 +1,9 @@
 plugins {
     id("com.android.application")
     kotlin("android")
-    kotlin("kapt")
-    kotlin("plugin.parcelize")
     kotlin("plugin.compose")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
     id("com.mikepenz.aboutlibraries.plugin")
 }
-
-adjustFlavorTasks()
 
 kotlin {
     jvmToolchain(17)
@@ -48,24 +42,12 @@ android {
         }
     }
 
-    flavorDimensions += "version"
-
-    productFlavors {
-        create("googlePlay") {
-            dimension = "version"
-        }
-
-        create("fdroid") {
-            dimension = "version"
-        }
-    }
-
     buildFeatures {
         compose = true
     }
 
     dependenciesInfo {
-        // Removes a signing block with encrypted data for reproducible F-Droid builds
+        // Un bloc chiffré que seul Google Play sait lire
         includeInApk = false
     }
 
@@ -73,35 +55,9 @@ android {
 
 dependencies {
     implementation(project(":core"))
-
-    "googlePlayImplementation"(platform(libs.firebase.bom))
-    "googlePlayImplementation"(libs.firebase.analytics.ktx)
-    "googlePlayImplementation"(libs.firebase.crashlytics.ktx)
-    "googlePlayImplementation"(libs.billing.ktx)
-    "googlePlayImplementation"(libs.review.ktx)
 }
 
 aboutLibraries {
     configPath = "core/credits"
     excludeFields = arrayOf("generated")
-}
-
-fun adjustFlavorTasks() {
-    project.gradle.taskGraph.whenReady {
-        allTasks.forEach { task ->
-
-            val isFdroid = task.name.contains("fdroid", ignoreCase = true)
-
-            val isGoogleTask = task.name.contains("GoogleServices", ignoreCase = true) ||
-                    task.name.contains("Crashlytics", ignoreCase = true)
-
-            val isArtProfileTask = task.name.contains("ArtProfile", ignoreCase = true)
-
-            if (isFdroid && (isGoogleTask || isArtProfileTask)) {
-                println("Disabling f-droid task: ${task.name}")
-                task.enabled = false
-            }
-
-        }
-    }
 }

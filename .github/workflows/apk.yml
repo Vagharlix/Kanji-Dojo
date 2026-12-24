@@ -35,7 +35,7 @@ jobs:
           cache: gradle
 
       - name: Build
-        run: ./gradlew :app:assembleFdroidRelease
+        run: ./gradlew :app:assembleRelease
 
       # GitHub ne donne pas les secrets aux PR de Dependabot ni à celles des forks :
       # leur APK garde la clé jetable de Gradle, et ne peut pas remplacer l'app installée.
@@ -49,7 +49,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           apk="KanjiDojo-FSRS-${TAG:-${COMMIT::7}}.apk"
-          mv app/build/outputs/apk/fdroid/release/*.apk "$apk"
+          mv app/build/outputs/apk/release/*.apk "$apk"
           if [ -z "$KEYSTORE" ] && [ -n "$TAG" ]; then
             echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing: this version could not be updated."
             exit 1

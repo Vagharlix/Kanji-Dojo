@@ -2,16 +2,13 @@ package ua.syt0r.kanji.core
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -25,9 +22,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 fun toRadians(deg: Double): Double = deg / 180.0 * PI
 
-/***
- * iOS has issues with variable arguments, waiting for better kotlin native supports
- */
 expect fun String.format(vararg args: String): String
 expect fun Float.formatted(precisionDigits: Int): String
 
@@ -74,16 +68,6 @@ fun <T> mergeSharedFlows(
 suspend fun <T> MutableSharedFlow<T>.emitWhenWithSubscribers(value: T) {
     subscriptionCount.filter { it > 0 }.take(1).collect()
     emit(value)
-}
-
-fun <T> MutableSharedFlow<T>.launchWhenHasSubscribers(
-    coroutineScope: CoroutineScope,
-    block: suspend FlowCollector<T>.() -> Unit
-) {
-    subscriptionCount.filter { it > 0 }
-        .take(1)
-        .transform { block() }
-        .launchIn(coroutineScope)
 }
 
 fun Instant.toLocalDateTime() = toLocalDateTime(TimeZone.currentSystemDefault())

@@ -23,8 +23,6 @@ import ua.syt0r.kanji.core.user_data.JvmUserDataDatabasePlatformHandler
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
 import ua.syt0r.kanji.presentation.backupScreenComponents
-import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.JvmSponsorScreenContent
-import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContract
 
 
 actual val platformComponentsModule: Module = module {
@@ -67,6 +65,5 @@ actual val platformComponentsModule: Module = module {
     factory<BackupArchiveHandler> { JvmBackupArchiveHandler() }
 
     backupScreenComponents()
-    single<SponsorScreenContract.Content> { JvmSponsorScreenContent }
 
 }

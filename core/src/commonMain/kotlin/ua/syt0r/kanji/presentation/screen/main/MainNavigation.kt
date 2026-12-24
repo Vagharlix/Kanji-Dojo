@@ -6,7 +6,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
-import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.about.AboutScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.credits.CreditsScreen
@@ -22,12 +21,12 @@ import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackTopic
 import ua.syt0r.kanji.presentation.screen.main.screen.home.HomeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
-import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.LetterPracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.scheduler.SchedulerScreen
-import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.SuggestedVocabCardData
 import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardScreenMode
@@ -155,11 +154,9 @@ interface MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
-            val content = koinInject<LetterPracticeScreenContract.Content>()
-            content(
+            LetterPracticeScreen(
                 configuration = configuration,
-                mainNavigationState = state,
-                viewModel = getMultiplatformViewModel()
+                mainNavigationState = state
             )
         }
 
@@ -236,8 +233,7 @@ interface MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
-            val content = koinInject<SponsorScreenContract.Content>()
-            content(state)
+            SponsorScreen(state)
         }
 
     }

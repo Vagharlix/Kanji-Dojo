@@ -1,6 +1,5 @@
 [versions]
 
-kotlin = "2.0.21"
 kotlinx-serialization = "1.8.0"
 kotlinx-datetime = "0.6.1"
 compose = "1.8.2"
@@ -23,10 +22,6 @@ datastore-preferences = "1.1.1"
 okio = "3.4.0"
 media3-exoplayer = "1.4.1"
 
-firebase = "33.7.0"
-billing = "7.1.1"
-review-ktx = "2.0.1"
-
 build-config = "5.4.0"
 
 
@@ -36,7 +31,6 @@ build-config = { id = "com.github.gmazzo.buildconfig", version.ref="build-config
 [libraries]
 
 # Kotlin Libraries
-kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
@@ -47,7 +41,6 @@ koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = {module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
-koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
 # Ktor
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
@@ -61,7 +54,6 @@ aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref
 
 # AndroidX Lifecycle
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "lifecycle" }
 
 # AndroidX WorkManager
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
@@ -89,14 +81,4 @@ media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = 
 # Wanakana
 wanakana-core = { module = "dev.esnault.wanakana:wanakana-core", version.ref = "wanakana-core" }
 
-
-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
-firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx" }
-firebase-crashlytics-ktx = { module = "com.google.firebase:firebase-crashlytics-ktx" }
-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "review-ktx" }
 compose-reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
-
-
-[bundles]
-firebase-bom = ["firebase-analytics-ktx", "firebase-crashlytics-ktx"]

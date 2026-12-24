@@ -11,7 +11,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import ua.syt0r.kanji.core.logger.Logger
@@ -19,7 +18,6 @@ import ua.syt0r.kanji.core.logger.Logger
 interface NetworkApi {
 
     suspend fun postFeedback(data: FeedbackApiData): Result<Unit>
-    suspend fun postDonationPurchase(data: DonationPurchaseApiData): Result<Unit>
     suspend fun getDonations(): Result<List<ApiDonation>>
 
 }
@@ -33,12 +31,6 @@ data class FeedbackApiData(
     val topic: String,
     val message: String,
     val userData: JsonObject
-)
-
-data class DonationPurchaseApiData(
-    val email: String,
-    val message: String,
-    val purchasesJson: List<String>
 )
 
 @Serializable
@@ -62,23 +54,6 @@ class DefaultNetworkApi(
         )
 
         httpClient.post(FEEDBACK_URL) {
-            contentType(ContentType.Application.Json)
-            setBody(requestBody.toString())
-        }
-    }
-
-    override suspend fun postDonationPurchase(data: DonationPurchaseApiData) = safeRequestUnit {
-        val requestBody = JsonObject(
-            mapOf(
-                "email" to JsonPrimitive(data.email),
-                "message" to JsonPrimitive(data.message),
-                "paymentsJson" to JsonArray(
-                    content = data.purchasesJson.map { JsonPrimitive(it) }
-                )
-            )
-        )
-
-        httpClient.post(SPONSOR_URL) {
             contentType(ContentType.Application.Json)
             setBody(requestBody.toString())
         }
@@ -119,7 +94,6 @@ class DefaultNetworkApi(
         const val BASE = "https://kanji-dojo.com/api/v2"
 
         const val FEEDBACK_URL = "$BASE/feedback"
-        const val SPONSOR_URL = "$BASE/sponsor"
         const val DONATIONS_URL = "$BASE/donations"
 
     }

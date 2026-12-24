@@ -52,7 +52,6 @@ kotlin {
 
                 api(libs.kotlinx.datetime)
                 api(libs.kotlinx.serialization.json)
-                implementation(libs.kotlin.reflect)
 
                 implementation(libs.datastore.preferences.core)
                 implementation(libs.wanakana.core)
@@ -76,17 +75,15 @@ kotlin {
                 implementation(libs.sqldelight.android.driver)
 
                 api(libs.lifecycle.viewmodel.ktx)
-                api(libs.lifecycle.livedata.ktx)
 
                 implementation(libs.work.runtime.ktx)
 
                 api(libs.koin.android)
-                api(libs.koin.androidx.compose)
 
                 implementation(libs.navigation.compose)
                 api(libs.activity.compose)
                 api(libs.datastore.preferences)
-                api(compose.uiTooling)
+                api(compose.preview)
 
                 api(libs.core.ktx)
                 api(libs.appcompat)
@@ -100,6 +97,11 @@ kotlin {
             }
         }
     }
+}
+
+dependencies {
+    // Affiche les aperçus dans Android Studio ; l'APK publié n'en a pas besoin
+    debugApi(compose.uiTooling)
 }
 
 compose.resources {

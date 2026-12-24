@@ -74,6 +74,4 @@ val letterPracticeScreenModule = module {
         )
     }
 
-    single<LetterPracticeScreenContract.Content> { DefaultLetterPracticeScreenContent }
-
 }
