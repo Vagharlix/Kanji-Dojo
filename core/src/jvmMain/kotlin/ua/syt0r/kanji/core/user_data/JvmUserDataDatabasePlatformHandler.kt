@@ -13,7 +13,8 @@ import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import java.io.File
 
 class JvmUserDataDatabasePlatformHandler(
-    private val migrationProvider: UserDataDatabaseContract.MigrationProvider
+    private val migrationProvider: UserDataDatabaseContract.MigrationProvider,
+    private val databaseFile: File = File(getUserDataDirectory(), DEFAULT_DB_NAME)
 ) : UserDataDatabaseContract.PlatformHandler {
 
     companion object {
@@ -21,7 +22,6 @@ class JvmUserDataDatabasePlatformHandler(
     }
 
     override suspend fun newConnection(): DatabaseConnection {
-        val databaseFile = getDBFile()
         databaseFile.parentFile.mkdirs()
         val jdbcPath = "jdbc:sqlite:${databaseFile.absolutePath}"
         val driver = JdbcSqliteDriver(jdbcPath)
@@ -42,20 +42,15 @@ class JvmUserDataDatabasePlatformHandler(
     }
 
     override fun getDatabaseAsFile(): PlatformFile {
-        return PlatformFile(getDBFile())
+        return PlatformFile(databaseFile)
     }
 
     override suspend fun replaceDatabaseFile(content: ByteReadChannel) {
-        getDBFile().outputStream().use {
+        databaseFile.outputStream().use {
             val writeChannel = it.asByteWriteChannel()
             content.copyTo(writeChannel)
             writeChannel.flushAndClose()
         }
-    }
-
-    private fun getDBFile(): File {
-        val userDataDirectory = getUserDataDirectory()
-        return File(userDataDirectory, DEFAULT_DB_NAME)
     }
 
 }
