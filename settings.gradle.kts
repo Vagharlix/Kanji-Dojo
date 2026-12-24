@@ -6,7 +6,7 @@ pluginManagement {
     }
 
     val kotlinVersion = "2.1.20"
-    val agpVersion = "8.5.2"
+    val agpVersion = "9.5.3"
 
     plugins {
         kotlin("multiplatform") version kotlinVersion
