@@ -39,35 +39,10 @@ jobs:
 
   apk:
     name: APK
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version-file: .java-version
-          cache: gradle
-
-      - name: Build
-        run: ./gradlew :app:assembleFdroidOptimized
-
-      # Sur une PR, github.sha est un commit de fusion temporaire : le nom porte celui de la branche
-      - name: Name after the commit
-        env:
-          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: mv app/build/outputs/apk/fdroid/optimized/*.apk "KanjiDojo-FSRS-${COMMIT::7}.apk"
-
-      # Sans archive : le téléphone télécharge directement l'APK
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: KanjiDojo-FSRS-*.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 30
+    uses: ./.github/workflows/apk.yml
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 
   sonarqube:
     name: SonarQube analysis

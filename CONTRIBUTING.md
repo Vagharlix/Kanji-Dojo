@@ -28,11 +28,13 @@ Unit tests and desktop build:
 ./gradlew :core:jvmTest :desktopApp:assemble
 ```
 
-APK, in `app/build/outputs/apk/fdroid/optimized/`:
+APK, in `app/build/outputs/apk/fdroid/release/`:
 
 ```bash
-./gradlew :app:assembleFdroidOptimized
+./gradlew :app:assembleFdroidRelease
 ```
+
+It is signed with the debug key of your computer, so it can't update an app installed from GitHub.
 
 One test class:
 
@@ -57,7 +59,7 @@ CI also runs a SonarQube analysis of every pull request opened from this reposit
 - Fill in [the template](.github/PULL_REQUEST_TEMPLATE.md), with each command you ran and its result. Say what you did not check.
 - Add screenshots of visible changes.
 - Update the documentation the change affects, and [docs/releases/unreleased.md](docs/releases/unreleased.md) when users can see the change.
-- The APK of each pull request is attached to its CI run, for people signed in to GitHub.
+- The APK of each pull request is attached to its CI run, for people signed in to GitHub. It updates the installed app: make a backup first. The APK of a fork has a throwaway key and can't update it.
 
 ## Reporting bugs
 

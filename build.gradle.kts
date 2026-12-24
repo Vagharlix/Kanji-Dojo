@@ -31,5 +31,5 @@ sonar {
 
 project(":app") {
     // Par défaut SonarQube lirait la variante Google Play, qui n'est jamais distribuée
-    configure<org.sonarqube.gradle.SonarExtension> { setAndroidVariant("fdroidOptimized") }
+    configure<org.sonarqube.gradle.SonarExtension> { setAndroidVariant("fdroidRelease") }
 }

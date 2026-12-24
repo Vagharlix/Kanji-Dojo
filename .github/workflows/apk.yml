@@ -1,0 +1,74 @@
+# Construit et signe l'APK. Partagé par la CI et la publication : l'APK essayé
+# sur une PR est construit exactement comme celui d'une version publiée.
+name: APK
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Version à publier (vX.Y.Z). Vide sur une PR, l'APK porte alors le nom du commit
+        type: string
+        default: ''
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: gradle
+
+      - name: Build
+        run: ./gradlew :app:assembleFdroidRelease
+
+      # GitHub ne donne pas les secrets aux PR de Dependabot ni à celles des forks :
+      # leur APK garde la clé jetable de Gradle, et ne peut pas remplacer l'app installée.
+      # Une version publiée doit avoir la vraie clé, sinon personne ne pourrait la mettre à jour.
+      - name: Sign
+        env:
+          TAG: ${{ inputs.tag }}
+          # Sur une PR, github.sha est un commit de fusion temporaire : le nom porte celui de la branche
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          apk="KanjiDojo-FSRS-${TAG:-${COMMIT::7}}.apk"
+          mv app/build/outputs/apk/fdroid/release/*.apk "$apk"
+          if [ -z "$KEYSTORE" ] && [ -n "$TAG" ]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is missing: this version could not be updated."
+            exit 1
+          fi
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No signing key: this APK can't update the installed app."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$key"' EXIT
+          base64 -d <<< "$KEYSTORE" > "$key"
+          apksigner=$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD "$apk"
+          "$apksigner" verify --print-certs "$apk"
+
+      # Sans archive : le téléphone télécharge directement l'APK
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: KanjiDojo-FSRS-*.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

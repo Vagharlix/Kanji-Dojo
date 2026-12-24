@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The app has its own identity: it installs next to the original Kanji Dojo.
 - Existing cards move to FSRS-7 from their review history and keep their due dates.
 - A learning card waits for its delay before it comes back in a session.
 - Reviews are spread over quiet days, close to their ideal date.
