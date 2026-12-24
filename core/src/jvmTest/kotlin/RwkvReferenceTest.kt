@@ -7,7 +7,6 @@ import ua.syt0r.kanji.core.srs.rwkv.RwkvModel
 import ua.syt0r.kanji.core.srs.rwkv.RwkvOutput
 import ua.syt0r.kanji.core.srs.rwkv.RwkvReview
 import ua.syt0r.kanji.core.srs.rwkv.RwkvStream
-import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -16,7 +15,7 @@ import kotlin.test.assertTrue
 
 /**
  * Compares the model and its inputs with reference rows computed by the authors of the model.
- * The weights can't be distributed with the app, so these tests only run when the environment
+ * The weights can't be distributed with the app, so these tests are skipped unless the environment
  * variable KANJI_DOJO_RWKV_DIR points to a folder with the reference files.
  */
 class RwkvReferenceTest {
@@ -34,22 +33,19 @@ class RwkvReferenceTest {
         val duration = buffer.int
     }
 
-    private val directory = System.getenv("KANJI_DOJO_RWKV_DIR")?.let { File(it) }
-
     private fun readRows(name: String): List<Row> {
-        val buffer = ByteBuffer.wrap(File(directory, name).readBytes())
+        val buffer = ByteBuffer.wrap(rwkvFile(name).readBytes())
             .order(ByteOrder.LITTLE_ENDIAN)
         return List(buffer.int) { Row(buffer) }
     }
 
     private fun forEachUser(block: (List<Row>) -> Unit) {
-        if (directory == null) return println("Skipped: no RWKV reference files")
         listOf("user1.vectors", "user2.vectors").forEach { block(readRows(it)) }
     }
 
     @Test
     fun modelMatchesReference() = forEachUser { rows ->
-        val model = RwkvModel.load(File(directory, "reference.weights.bin").readBytes())
+        val model = RwkvModel.load(rwkvFile("reference.weights.bin").readBytes())
         val workspace = model.Workspace()
         val output = RwkvOutput(model.curveSize)
         val states = Array(RwkvStream.Count) { HashMap<Int, FloatArray>() }
