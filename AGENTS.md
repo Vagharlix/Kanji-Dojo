@@ -58,7 +58,7 @@ Decks, review history and card states are the only things that can't be download
 Run the narrowest checks that exercise the change; [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands.
 
 - Documentation only: rendered Markdown, links and final diff.
-- Code in `core`: its unit tests and the desktop build. Code in `app`, resources or dependencies: the `fdroidRelease` APK, which is minified and is the one users install.
+- Code in `core`: its unit tests and the desktop build. Code in `app`, resources or dependencies: the `release` APK, which is minified and is the one users install.
 - Scheduler: the `verify-scheduler` skill. The tests that need the released RWKV models are skipped without their files; say so.
 - Database: a fresh database and an upgrade from the previous version.
 - Screens: the desktop app, with screenshots in the pull request. Say that a phone was not used.

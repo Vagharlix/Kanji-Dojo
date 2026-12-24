@@ -4,14 +4,13 @@
 
 | Folder | Role |
 | --- | --- |
-| `core/` | Almost the whole app: logic, database, screens. `commonMain` is shared, `androidMain`, `jvmMain` (desktop) and `iosMain` hold what depends on the system, and `javaMain` the Java code common to Android and the desktop. |
-| `app/` | Android shell: activity, notifications, identity, build types and flavors. |
+| `core/` | Almost the whole app: logic, database, screens. `commonMain` is shared, `androidMain` and `jvmMain` (desktop) hold what depends on the system, and `javaMain` the Java code common to Android and the desktop. |
+| `app/` | Android shell: activity, identity, build types. |
 | `desktopApp/` | Desktop shell, used to try the app without a phone. Not published. |
 | `buildSrc/` | Version of the app and download of its data files. |
-| `iosApp/`, `mediaGenerator/`, the `googlePlay` flavor | Inherited and unused. Their removal is [decided](decisions/2026-12-23-android-only.md). |
 | `fastlane/` | Store texts and images. |
 
-Users install the `fdroidRelease` variant: `fdroid` has no Google service, and `release` is minified. A `debug` build installs next to it, as a separate app.
+Users install the `release` build, which is minified. A `debug` build installs next to it, as a separate app.
 
 ## Map of `core`
 
@@ -68,7 +67,7 @@ Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.x
 `.github/workflows/ci.yml` runs on pull requests to `dev` and on `dev`, with three parallel jobs:
 
 - **Tests**: unit tests and desktop build.
-- **APK**: the `fdroidRelease` APK, attached to the run for 30 days. `apk.yml` builds and signs it, for CI and for releases.
+- **APK**: the `release` APK, attached to the run for 30 days. `apk.yml` builds and signs it, for CI and for releases.
 - **SonarQube analysis**: with a token that lasts 30 minutes, so no secret is stored. Skipped for pull requests from forks.
 
 `.github/workflows/issue-template.yml` closes a new issue when a section of the template is missing or empty, except for the owner and collaborators. Its script is tested when it changes.
@@ -100,6 +99,7 @@ The version code follows from the version: 3.1.2 gives 30102.
 - **Gradle doesn't see that variable change.** Add `--rerun` after setting it, otherwise the previous result is reused.
 - **The first build needs the network.** `PrepareAssetsTask` downloads the dictionary and the voices into `composeResources/files`. Git ignores them.
 - **The release build is minified.** Code found only by its name, such as a class loaded by reflection, can work in a debug build and fail in the installed app. It needs a rule in `app/proguard-rules.pro`.
+- **The launcher activity must keep its name**, `FdroidMainActivity`. The shortcut on the home screen points to it, and disappears with an update that renames it.
 - **An answer is saved in two transactions**, the card then the history. If the app is killed in between, the card has moved but the answer is missing from the statistics.
 - **A backup can't go back to an older version.** Restoring refuses a database newer than the app.
 - **Short intervals can repeat a card in a loop.** See [the analysis](history/2026-11-12-repeated-cards.md) before changing steps, same-day intervals or the learn ahead limit.
