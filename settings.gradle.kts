@@ -5,7 +5,7 @@ pluginManagement {
         mavenCentral()
     }
 
-    val kotlinVersion = "2.1.20"
+    val kotlinVersion = "2.5.0"
     val agpVersion = "8.5.2"
 
     plugins {
@@ -15,8 +15,8 @@ pluginManagement {
         kotlin("plugin.compose") version kotlinVersion
         id("com.android.application") version agpVersion
         id("com.android.library") version agpVersion
-        id("org.jetbrains.compose") version "1.8.2"
-        id("app.cash.sqldelight") version "2.0.2"
+        id("org.jetbrains.compose") version "1.13.0"
+        id("app.cash.sqldelight") version "2.4.1"
         id("com.mikepenz.aboutlibraries.plugin") version "12.0.0"
         id("org.sonarqube") version "7.6.0.18749"
     }
