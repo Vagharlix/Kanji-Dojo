@@ -43,8 +43,7 @@ val searchScreenModule = module {
             loadMoreWordsUseCase = get(),
             loadRadicalsUseCase = get(),
             searchByRadicalsUseCase = get(),
-            updateEnabledRadicalsUseCase = get(),
-            analyticsManager = get()
+            updateEnabledRadicalsUseCase = get()
         )
     }
 

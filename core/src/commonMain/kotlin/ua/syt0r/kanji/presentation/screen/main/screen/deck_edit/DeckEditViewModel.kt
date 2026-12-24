@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.runUnit
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.use_case.DeleteDeckUseCase
@@ -22,8 +21,7 @@ class DeckEditViewModel(
     private val loadDeckEditVocabDataUseCase: LoadDeckEditVocabDataUseCase,
     private val searchValidCharactersUseCase: SearchValidCharactersUseCase,
     private val saveDeckUseCase: SaveDeckUseCase,
-    private val deleteDeckUseCase: DeleteDeckUseCase,
-    private val analyticsManager: AnalyticsManager
+    private val deleteDeckUseCase: DeleteDeckUseCase
 ) : DeckEditScreenContract.ViewModel {
 
     private lateinit var configuration: DeckEditScreenConfiguration
@@ -69,8 +67,6 @@ class DeckEditViewModel(
                     )
 
                     _state.value = letterEditingState
-
-                    reportInvalidImportCharacter(searchResult.unknownCharacters)
                 }
 
                 is DeckEditScreenConfiguration.VocabDeck -> {
@@ -171,14 +167,6 @@ class DeckEditViewModel(
         viewModelScope.launch {
             deleteDeckUseCase(configuration)
             _state.value = ScreenState.Completed(true)
-        }
-    }
-
-    private fun reportInvalidImportCharacter(characters: List<String>) {
-        characters.forEach {
-            analyticsManager.sendEvent("import_unknown_character") {
-                put("character", it)
-            }
         }
     }
 

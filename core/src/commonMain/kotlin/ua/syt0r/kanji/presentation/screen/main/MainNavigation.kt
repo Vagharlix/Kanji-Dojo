@@ -5,7 +5,6 @@ import androidx.compose.runtime.State
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import org.koin.compose.koinInject
-import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.about.AboutScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.credits.CreditsScreen
@@ -48,16 +47,12 @@ expect fun MainNavigation(state: MainNavigationState)
 
 interface MainDestination {
 
-    val analyticsName: String?
-
     @Composable
     fun Content(state: MainNavigationState)
 
 
     @Serializable
     object Home : MainDestination {
-
-        override val analyticsName: String? = null
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -68,8 +63,6 @@ interface MainDestination {
 
     @Serializable
     object About : MainDestination {
-
-        override val analyticsName: String = "about"
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -83,8 +76,6 @@ interface MainDestination {
     @Serializable
     object Credits : MainDestination {
 
-        override val analyticsName: String = "credits"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             CreditsScreen(state)
@@ -96,8 +87,6 @@ interface MainDestination {
     data class DeckPicker(
         val configuration: DeckPickerScreenConfiguration
     ) : MainDestination {
-
-        override val analyticsName: String = "deck_picker"
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -114,8 +103,6 @@ interface MainDestination {
         val configuration: DeckEditScreenConfiguration
     ) : MainDestination {
 
-        override val analyticsName: String = "deck_edit"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             DeckEditScreen(
@@ -131,8 +118,6 @@ interface MainDestination {
         val configuration: DeckDetailsScreenConfiguration
     ) : MainDestination {
 
-        override val analyticsName: String = "deck_details"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             DeckDetailsScreen(
@@ -146,11 +131,6 @@ interface MainDestination {
     data class LetterPractice(
         val configuration: LetterPracticeScreenConfiguration
     ) : MainDestination {
-
-        override val analyticsName: String = when (configuration.practiceType) {
-            ScreenLetterPracticeType.Writing -> "writing_practice"
-            ScreenLetterPracticeType.Reading -> "reading_practice"
-        }
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -167,8 +147,6 @@ interface MainDestination {
         val configuration: VocabPracticeScreenConfiguration
     ) : MainDestination {
 
-        override val analyticsName: String = "vocab_practice"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             VocabPracticeScreen(
@@ -184,8 +162,6 @@ interface MainDestination {
         val data: InfoScreenData
     ) : MainDestination {
 
-        override val analyticsName: String = "info"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             InfoScreen(
@@ -198,8 +174,6 @@ interface MainDestination {
 
     @Serializable
     object Backup : MainDestination {
-
-        override val analyticsName: String = "backup"
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -214,8 +188,6 @@ interface MainDestination {
         val topic: FeedbackTopic
     ) : MainDestination {
 
-        override val analyticsName: String = "feedback"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             FeedbackScreen(
@@ -229,8 +201,6 @@ interface MainDestination {
     @Serializable
     object Sponsor : MainDestination {
 
-        override val analyticsName: String = "sponsor"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             SponsorScreen(state)
@@ -241,8 +211,6 @@ interface MainDestination {
     @Serializable
     object DailyLimit : MainDestination {
 
-        override val analyticsName: String = "daily_limit"
-
         @Composable
         override fun Content(state: MainNavigationState) {
             DailyLimitScreen(state)
@@ -252,8 +220,6 @@ interface MainDestination {
 
     @Serializable
     object Scheduler : MainDestination {
-
-        override val analyticsName: String = "scheduler"
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -267,8 +233,6 @@ interface MainDestination {
         val screenMode: VocabCardScreenMode,
         val cardData: SuggestedVocabCardData
     ) : MainDestination {
-
-        override val analyticsName: String = "vocab_card"
 
         @Composable
         override fun Content(state: MainNavigationState) {

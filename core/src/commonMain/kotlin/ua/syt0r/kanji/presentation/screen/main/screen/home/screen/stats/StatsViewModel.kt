@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
 import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
@@ -16,7 +15,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.use_case
 class StatsViewModel(
     viewModelScope: CoroutineScope,
     subscribeOnStatsDataUseCase: SubscribeOnStatsDataUseCase,
-    private val analyticsManager: AnalyticsManager,
 ) : StatsScreenContract.ViewModel, LifecycleAwareViewModel {
 
     override val lifecycleState: MutableStateFlow<LifecycleState> =

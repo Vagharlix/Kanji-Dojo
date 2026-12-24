@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info.use_case
 
 import kotlinx.coroutines.CoroutineScope
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.Sentence
 import ua.syt0r.kanji.core.app_data.data.CharacterRadical
@@ -22,8 +21,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
 
 class InfoLoadLetterStateUseCase(
     private val appDataRepository: AppDataRepository,
-    private val characterClassifier: CharacterClassifier,
-    private val analyticsManager: AnalyticsManager
+    private val characterClassifier: CharacterClassifier
 ) : InfoScreenContract.LoadLetterStateUseCase {
 
     companion object {
@@ -42,9 +40,7 @@ class InfoLoadLetterStateUseCase(
             }
             ScreenState.Loaded.Letter(data)
         }.getOrElse {
-            analyticsManager.sendEvent("kanji_info_loading_error") {
-                put("message", it.message ?: "No message")
-            }
+            Logger.d("Letter info loading failed: $it")
             ScreenState.NoData(InfoScreenData.Letter(character))
         }
     }

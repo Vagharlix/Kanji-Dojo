@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.LocalTime
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.notification.ReminderNotificationConfiguration
 import ua.syt0r.kanji.core.notification.ReminderNotificationContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -56,8 +55,7 @@ import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 class AndroidReminderSettingListItem(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val reminderScheduler: ReminderNotificationContract.Scheduler,
-    private val analyticsManager: AnalyticsManager
+    private val reminderScheduler: ReminderNotificationContract.Scheduler
 ) : SettingsScreenContract.ConfigurableListItem {
 
     private lateinit var configuration: MutableState<ReminderNotificationConfiguration>
@@ -75,12 +73,8 @@ class AndroidReminderSettingListItem(
                 appPreferences.reminderTime.set(value.time)
                 if (value.enabled) {
                     reminderScheduler.scheduleNotification(value.time)
-                    analyticsManager.sendEvent("reminder_enabled") {
-                        put("time", value.time.toString())
-                    }
                 } else {
                     reminderScheduler.unscheduleNotification()
-                    analyticsManager.sendEvent("reminder_disabled")
                 }
             }
             .launchIn(coroutineScope)

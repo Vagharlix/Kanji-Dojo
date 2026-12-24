@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.use_case.ResetSrsProgressUseCase
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
@@ -40,7 +39,6 @@ class DeckDetailsViewModel(
     private val updateConfigurationUseCase: UpdateDeckDetailsConfigurationUseCase,
     private val getVisibleDataUseCase: GetDeckDetailsVisibleDataUseCase,
     private val resetSrsProgressUseCase: ResetSrsProgressUseCase,
-    private val analyticsManager: AnalyticsManager,
 ) : DeckDetailsScreenContract.ViewModel, LifecycleAwareViewModel {
 
     private lateinit var configuration: DeckDetailsScreenConfiguration

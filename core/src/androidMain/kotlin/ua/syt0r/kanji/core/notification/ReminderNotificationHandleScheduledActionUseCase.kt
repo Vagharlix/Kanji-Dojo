@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.core.notification
 
 import android.app.ActivityManager
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.srs.LetterSrsManager
 import ua.syt0r.kanji.core.srs.VocabSrsManager
@@ -14,7 +13,6 @@ class ReminderNotificationHandleScheduledActionUseCase(
     private val notificationManager: ReminderNotificationContract.Manager,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val scheduler: ReminderNotificationContract.Scheduler,
-    private val analyticsManager: AnalyticsManager,
 ) : ReminderNotificationContract.HandleScheduledActionUseCase {
 
     override suspend fun handle() {
@@ -28,7 +26,6 @@ class ReminderNotificationHandleScheduledActionUseCase(
 
         if (!appPreferences.dailyLimitEnabled.get()) {
             notificationManager.showNotification()
-            analyticsManager.sendEvent("showing_notification_no_limit")
             return
         }
 
@@ -45,9 +42,6 @@ class ReminderNotificationHandleScheduledActionUseCase(
                 new = newLeft,
                 due = dueLeft
             )
-            analyticsManager.sendEvent("showing_notification")
-        } else {
-            analyticsManager.sendEvent("showing_notification_but_daily_goal_met")
         }
     }
 

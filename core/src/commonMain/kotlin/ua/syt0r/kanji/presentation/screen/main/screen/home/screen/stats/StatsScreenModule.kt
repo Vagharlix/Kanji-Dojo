@@ -10,8 +10,7 @@ val statsScreenModule = module {
     multiplatformViewModel<StatsScreenContract.ViewModel> {
         StatsViewModel(
             viewModelScope = it.component1(),
-            subscribeOnStatsDataUseCase = get(),
-            analyticsManager = get()
+            subscribeOnStatsDataUseCase = get()
         )
     }
 

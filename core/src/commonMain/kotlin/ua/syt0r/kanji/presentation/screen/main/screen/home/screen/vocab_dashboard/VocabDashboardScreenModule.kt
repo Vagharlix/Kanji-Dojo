@@ -17,8 +17,7 @@ val vocabDashboardScreenModule = module {
             subscribeOnDashboardVocabDecksUseCase = get(),
             mergeVocabDecksUseCase = get(),
             updateDecksOrderUseCase = get(),
-            preferencesRepository = get(),
-            analyticsManager = get()
+            preferencesRepository = get()
         )
     }
 

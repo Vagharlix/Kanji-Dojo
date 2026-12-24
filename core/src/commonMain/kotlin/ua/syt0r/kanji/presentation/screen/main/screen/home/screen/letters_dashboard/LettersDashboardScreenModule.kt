@@ -32,8 +32,7 @@ val lettersDashboardScreenModule = module {
             loadDataUseCase = get(),
             mergeDecksUseCase = get(),
             updateSortUseCase = get(),
-            appPreferences = get(),
-            analyticsManager = get()
+            appPreferences = get()
         )
     }
 

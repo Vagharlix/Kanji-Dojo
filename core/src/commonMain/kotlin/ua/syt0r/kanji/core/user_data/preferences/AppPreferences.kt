@@ -19,13 +19,6 @@ class AppPreferences(
 ) : PreferencesContract.AppPreferences,
     SuspendedPropertyCreatorScope by creatorScope {
 
-    override val analyticsEnabled: SuspendedProperty<Boolean> = createProperty(
-        type = BooleanSuspendedPropertyType,
-        key = "analytics_enabled",
-        initialValue = { true },
-        enableBackup = false
-    )
-
     override val practiceType: SuspendedProperty<PreferencesLetterPracticeType> = createProperty(
         type = enumSuspendedPropertyType<PreferencesLetterPracticeType>(),
         key = "practice_type",

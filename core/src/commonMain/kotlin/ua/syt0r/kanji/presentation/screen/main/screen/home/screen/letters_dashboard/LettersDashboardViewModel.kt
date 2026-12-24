@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
@@ -34,8 +33,7 @@ class LettersDashboardViewModel(
     loadDataUseCase: LettersDashboardScreenContract.LoadDataUseCase,
     private val updateSortUseCase: LettersDashboardScreenContract.UpdateSortUseCase,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val mergeDecksUseCase: LettersDashboardScreenContract.MergeDecksUseCase,
-    private val analyticsManager: AnalyticsManager
+    private val mergeDecksUseCase: LettersDashboardScreenContract.MergeDecksUseCase
 ) : LettersDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
 
     override val lifecycleState: MutableStateFlow<LifecycleState> =

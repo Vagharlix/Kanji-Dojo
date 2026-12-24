@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import ua.syt0r.kanji.PlatformFeature
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.deck_details_reset_deck_progress
 import ua.syt0r.kanji.deck_details_reset_selected_progress

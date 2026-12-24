@@ -56,8 +56,7 @@ val letterPracticeScreenModule = module {
             srsCardRepository = get(),
             srsScheduler = get(),
             getQueueItemDataUseCase = get(),
-            reviewHistoryRepository = get(),
-            analyticsManager = get()
+            reviewHistoryRepository = get()
         )
     }
 
@@ -69,7 +68,6 @@ val letterPracticeScreenModule = module {
             getQueueDataUseCase = get { it },
             practiceQueue = get(named<LetterPracticeScreenContract>()) { it },
             getReviewStateUseCase = get { it },
-            analyticsManager = get(),
             kanaTtsManager = get()
         )
     }
