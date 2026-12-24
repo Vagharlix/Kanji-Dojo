@@ -49,9 +49,6 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 
     private var refreshJob: Job? = null
 
-    private val srsCardComparator: Comparator<SrsCardData> =
-        compareByDescending { (_, srsCardData) -> srsCardData?.lastReview }
-
     private val _dataChangeFlow = MutableSharedFlow<Unit>()
     val dataChangeFlow: SharedFlow<Unit> = _dataChangeFlow
 

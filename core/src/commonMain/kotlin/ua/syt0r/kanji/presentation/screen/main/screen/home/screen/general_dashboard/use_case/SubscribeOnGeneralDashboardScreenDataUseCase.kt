@@ -39,7 +39,6 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardStats
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.StreakCalendarItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.StudyTarget
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.StudyTargetPracticeOptions
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.StudyTargetProgress
@@ -231,22 +230,6 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         val longestStreak = streaks.maxByOrNull { it.length }
 
         val currentDate = timeUtils.getCurrentDate()
-        val streakCalendarStartDate = currentDate.minus(
-            value = STREAK_CALENDAR_DAYS - 1,
-            unit = DateTimeUnit.DAY
-        )
-
-        val displayDateRange = streakCalendarStartDate..currentDate
-        val streaksForCalendar = streaks.filter { it.end in displayDateRange }
-        val streakCalendarItems = mutableListOf<StreakCalendarItem>()
-
-        var date = streakCalendarStartDate
-        do {
-            val hasReviews = streaksForCalendar.any { it.includesDate(date) }
-            streakCalendarItems.add(StreakCalendarItem(date, hasReviews))
-            date = date.plus(1, DateTimeUnit.DAY)
-        } while (date <= currentDate)
-
         val currentStreakSearchDates = setOf(
             currentDate, currentDate.minus(1, DateTimeUnit.DAY)
         )
@@ -275,9 +258,5 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         .takeIf { it != 0 }
         ?.let { notNewCardsCount.toFloat() / it }
         ?: 0f
-
-    companion object {
-        private const val STREAK_CALENDAR_DAYS = 7
-    }
 
 }

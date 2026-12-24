@@ -59,14 +59,12 @@ interface Strings {
     val dailyLimit: DailyLimitStrings
 
     val tutorialDialog: TutorialDialogStrings
-    val alternativeDialog: AlternativeDialogStrings
 
     val reminderDialog: ReminderDialogStrings
     val about: AboutStrings
     val backup: BackupStrings
     val feedback: FeedbackStrings
     val sponsor: SponsorStrings
-
 
     val deckPicker: DeckPickerStrings
     val deckDetails: DeckDetailsStrings
@@ -77,9 +75,6 @@ interface Strings {
     val vocabPractice: VocabPracticeStrings
 
     val info: InfoScreenStrings
-
-    val urlPickerMessage: String
-    val urlPickerErrorMessage: String
 
     val reminderNotification: ReminderNotificationStrings
 
@@ -115,7 +110,6 @@ interface FeedbackStrings {
 }
 
 interface HomeStrings {
-    val screenTitle: String
 
     val generalDashboardTabLabel: String
     val lettersDashboardTabLabel: String
@@ -173,7 +167,6 @@ interface DailyLimitStrings {
     val combinedLimitSwitchDescription: String
     val newLabel: String
     val dueLabel: String
-    val noteMessage: String
     val button: String
     val changesSavedMessage: String
 }
@@ -241,17 +234,7 @@ interface SearchStrings {
     val radicalSheetRadicalsSectionTitle: String
 }
 
-interface AlternativeDialogStrings {
-    val title: String
-    val readingsTitle: String
-    val meaningsTitle: String
-    val reportButton: String
-    val closeButton: String
-}
-
 interface SettingsStrings {
-    val analyticsTitle: String
-    val analyticsMessage: String
 
     val themeTitle: String
     val themeSystem: String
@@ -276,7 +259,6 @@ interface ReminderDialogStrings {
     val noPermissionLabel: String
     val noPermissionButton: String
     val enabledLabel: String
-    val timeLabel: String
     val cancelButton: String
     val applyButton: String
 }
@@ -370,7 +352,6 @@ interface DeckEditStrings {
     val editingModeSearchTitle: String
     val editingModeRemovalTitle: String
 
-    val editingModeDetailsTitle: String
     val vocabDetailsEmptyMessage: (inlineIconId: String) -> AnnotatedString
 
     val completeMessage: String
@@ -378,12 +359,10 @@ interface DeckEditStrings {
     val saveTitle: String
     val saveInputHint: String
     val saveButtonDefault: String
-    val saveButtonCompleted: String
 
     val deleteTitle: String
     val deleteMessage: (deckTitle: String) -> String
     val deleteButtonDefault: String
-    val deleteButtonCompleted: String
 
     val unknownTitle: String
     val unknownMessage: (characters: List<String>) -> String
@@ -417,7 +396,6 @@ interface DeckDetailsStrings {
     val lapses: (Int) -> String
 
     val multiselectTitle: (selectedCount: Int) -> String
-    val multiselectDataNotLoaded: String
     val multiselectNoSelected: String
 
     val filterAllLabel: String
@@ -508,7 +486,6 @@ interface LetterPracticeStrings {
 
     val headerWordsMessage: (count: Int) -> String
     val studyFinishedButton: String
-    val noKanjiTranslationsLabel: String
 
     val altStrokeEvaluatorTitle: String
     val altStrokeEvaluatorMessage: String
@@ -531,16 +508,10 @@ interface VocabPracticeStrings {
     val writingKanaReadingConfigurationTitle: String
     val writingKanaReadingConfigurationMessage: String
 
-    val detailsButton: String
-
 }
 
 interface InfoScreenStrings {
     val strokesMessage: (count: Int) -> AnnotatedString
-    val clipboardCopyMessage: String
-    val radicalsSectionTitle: (count: Int) -> String
-    val noRadicalsMessage: String
-    val wordsSectionTitle: (count: Int) -> String
     val romajiMessage: (romaji: List<String>) -> String
     val gradeMessage: (grade: Int) -> String
     val jlptMessage: (level: Int) -> String

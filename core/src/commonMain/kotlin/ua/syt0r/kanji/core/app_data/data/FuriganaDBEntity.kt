@@ -2,7 +2,6 @@ package ua.syt0r.kanji.core.app_data.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @kotlinx.serialization.Serializable
@@ -14,5 +13,3 @@ data class FuriganaDBEntity(
 object FuriganaDBEntityCreator {
     fun fromJsonString(string: String): List<FuriganaDBEntity> = Json.decodeFromString(string)
 }
-
-fun List<FuriganaDBEntity>.asJsonString(): String = Json.encodeToString(this)

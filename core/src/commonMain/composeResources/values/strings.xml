@@ -8,7 +8,6 @@
 
     <string name="srs_status_new">New</string>
     <string name="srs_status_due">Due</string>
-    <string name="srs_status_done">Done</string>
 
     <string name="dialog_apply">Apply</string>
     <string name="dialog_cancel">Cancel</string>

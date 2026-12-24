@@ -12,9 +12,6 @@ fun Project.registerPrepareAppAssetTasks() {
 }
 
 private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet) {
-    val cleanupTask = tasks.findByName(CleanupLegacyAppAssetsTask.name)
-        ?: tasks.create(CleanupLegacyAppAssetsTask.name, CleanupLegacyAppAssetsTask::class.java)
-
     val composeResourcesDir = File(project.rootDir, "core/src/${sourceSet.title}/composeResources")
     val assetsDir = File(composeResourcesDir, "files")
 
@@ -26,8 +23,6 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
             this.assetsPath = assetsDir.path
         }
     )
-
-    prepareTask.dependsOn(cleanupTask)
 
     val sourceSetTitle = "${sourceSet.title.capitalized()}"
     val dependentTasks = setOf(
@@ -89,7 +84,6 @@ open class PrepareAssetsTask : DefaultTask() {
         }
 
         assetLocation.expectedAssets.forEach { (fileName, url) ->
-            url ?: return@forEach
             val assetFile = File(assetsDir, fileName)
             if (!assetFile.exists()) {
                 println("Asset $fileName not found, downloading")

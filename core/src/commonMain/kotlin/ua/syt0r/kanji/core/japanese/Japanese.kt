@@ -118,11 +118,6 @@ fun getKatakanaReading(katakana: Char): KanaReading {
     return getHiraganaReading(katakanaToHiragana(katakana))
 }
 
-fun getKanaReading(kana: Char): KanaReading {
-    return if (kana.isHiragana()) getHiraganaReading(kana)
-    else getKatakanaReading(kana)
-}
-
 fun getKanaInfo(kana: Char): KanaInfo {
     return when {
         kana.isHiragana() -> {

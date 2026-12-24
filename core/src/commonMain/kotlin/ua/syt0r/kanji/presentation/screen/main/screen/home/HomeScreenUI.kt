@@ -47,7 +47,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import ua.syt0r.kanji.PlatformFeature
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -95,7 +94,6 @@ fun HomeScreenUI(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                if (!PlatformFeature.supported) return@Column
                 IconButton(onClick = onSponsorButtonClick) {
                     Icon(SponsorIcon, null)
                 }
@@ -124,7 +122,6 @@ fun HomeScreenUI(
                         }
                     },
                     actions = {
-                        if (!PlatformFeature.supported) return@CenterAlignedTopAppBar
                         IconButton(onClick = onSponsorButtonClick) {
                             Icon(SponsorIcon, null)
                         }

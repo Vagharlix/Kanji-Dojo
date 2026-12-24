@@ -8,7 +8,6 @@
 
     <string name="srs_status_new">未習</string>
     <string name="srs_status_due">復習</string>
-    <string name="srs_status_done">完了</string>
 
     <string name="dialog_apply">適用</string>
     <string name="dialog_cancel">キャンセル</string>
