@@ -5,13 +5,13 @@
 | Folder | Role |
 | --- | --- |
 | `core/` | Almost the whole app: logic, database, screens. `commonMain` is shared, `androidMain`, `jvmMain` (desktop) and `iosMain` hold what depends on the system, and `javaMain` the Java code common to Android and the desktop. |
-| `app/` | Android shell: activity, notifications, signing, build types and flavors. |
+| `app/` | Android shell: activity, notifications, identity, build types and flavors. |
 | `desktopApp/` | Desktop shell, used to try the app without a phone. Not published. |
 | `buildSrc/` | Version of the app and download of its data files. |
 | `iosApp/`, `mediaGenerator/`, the `googlePlay` flavor | Inherited and unused. Their removal is [decided](decisions/2026-12-23-android-only.md). |
 | `fastlane/` | Store texts and images. |
 
-Users install the `fdroidOptimized` variant: `fdroid` has no Google service, and `optimized` is a minified build that installs next to the original app.
+Users install the `fdroidRelease` variant: `fdroid` has no Google service, and `release` is minified. A `debug` build installs next to it, as a separate app.
 
 ## Map of `core`
 
@@ -68,22 +68,40 @@ Android also makes automatic copies, set in `app/src/main/res/xml/backup_rules.x
 `.github/workflows/ci.yml` runs on pull requests to `dev` and on `dev`, with three parallel jobs:
 
 - **Tests**: unit tests and desktop build.
-- **APK**: the `fdroidOptimized` APK, attached to the run for 30 days.
+- **APK**: the `fdroidRelease` APK, attached to the run for 30 days. `apk.yml` builds and signs it, for CI and for releases.
 - **SonarQube analysis**: with a token that lasts 30 minutes, so no secret is stored. Skipped for pull requests from forks.
 
 `.github/workflows/issue-template.yml` closes a new issue when a section of the template is missing or empty, except for the owner and collaborators. Its script is tested when it changes.
 
 `dependabot.yml` asks for grouped updates once a month, into `dev`. GitHub reads that file, the issue templates and the displayed README on `main`: a change to them has no effect before the next release.
 
-There is no release workflow yet. It comes with version 3.0.0.
+## Releases
+
+`release.yml` starts when a file `docs/releases/X.Y.Z.md` arrives on `dev`:
+
+1. **Read the version** from `AppVersion.kt`. Nothing happens when its tag exists. Without notes for that version, the workflow fails.
+2. **APK**: the same build as in CI. It fails without the signing key.
+3. **Publish** creates the tag and the GitHub release, with the notes, the installation text of `.github/release-install.md`, the APK and `THIRD_PARTY_NOTICES.md`.
+4. **Move main to the released commit** is a fast-forward, never forced. It can be run again alone.
+
+A step that fails stops the next ones, so `main` never holds a version that isn't published.
+
+The signing key is in two repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Only the signing step reads them, after Gradle has finished. The owner keeps the key file: without it, no installed app can be updated. It was made with:
+
+```bash
+keytool -genkeypair -storetype PKCS12 -keystore kanji-dojo.keystore -alias kanji-dojo -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Kanji Dojo FSRS"
+```
+
+The version code follows from the version: 3.1.2 gives 30102.
 
 ## Known pitfalls
 
 - **Six RWKV tests are skipped on GitHub.** They need model files that can't be distributed, and run when `KANJI_DOJO_RWKV_DIR` is set. The others use a model with random weights.
 - **Gradle doesn't see that variable change.** Add `--rerun` after setting it, otherwise the previous result is reused.
 - **The first build needs the network.** `PrepareAssetsTask` downloads the dictionary and the voices into `composeResources/files`. Git ignores them.
-- **The optimized build is minified.** Code found only by its name, such as a class loaded by reflection, can work in a debug build and fail in the installed app. It needs a rule in `app/proguard-rules.pro`.
+- **The release build is minified.** Code found only by its name, such as a class loaded by reflection, can work in a debug build and fail in the installed app. It needs a rule in `app/proguard-rules.pro`.
 - **An answer is saved in two transactions**, the card then the history. If the app is killed in between, the card has moved but the answer is missing from the statistics.
 - **A backup can't go back to an older version.** Restoring refuses a database newer than the app.
 - **Short intervals can repeat a card in a loop.** See [the analysis](history/2026-11-12-repeated-cards.md) before changing steps, same-day intervals or the learn ahead limit.
-- **All builds share a public test key.** An APK signed with another key can't update the installed one: it takes a backup, an uninstall and a restore.
+- **An APK only updates an app signed with the same key.** Local builds, and pull requests from forks or Dependabot, have a throwaway key. Android refuses to install them over the published app.
+- **An APK from a pull request updates the published app.** When it changes the database, going back to the published version takes an uninstall and a restore: make a backup first.

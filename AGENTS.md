@@ -18,7 +18,7 @@ Kanji Dojo is an app to learn to read and write Japanese characters and words wi
 - Read [docs/architecture.md](docs/architecture.md), including its [known pitfalls](docs/architecture.md#known-pitfalls), before changing an unfamiliar area.
 - Propose a large behavior or architecture change to the owner and wait for approval. Record the decision in `docs/decisions/`, one dated file with the options rejected; do not reopen one without new evidence.
 - Update the documentation a change affects in the same pull request, and `docs/releases/unreleased.md` for a user-visible change.
-- Never commit secrets: signing keys and tokens live only in the repository's GitHub secrets. `app/test-debug.keystore` is a public test key that protects nothing; it goes away before the first release.
+- Never commit secrets: signing keys and tokens live only in the repository's GitHub secrets.
 - Never write the owner's name or other personal details (email address, real names) anywhere: files, comments, test data, commits, issues, pull requests, release notes. Say "the owner"; in tests use neutral placeholders (`Zoé`, `player@example.com`). Before pushing, check the diff and the pull request text, and never quote the name in a command.
 - Never name another project as a source of inspiration: describe a rule by what it brings. Code adapted from a project is credited in `THIRD_PARTY_NOTICES.md`, with its license, and nowhere else.
 - Never write an AI model identifier in commits, pull requests, code or documentation.
@@ -58,7 +58,7 @@ Decks, review history and card states are the only things that can't be download
 Run the narrowest checks that exercise the change; [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands.
 
 - Documentation only: rendered Markdown, links and final diff.
-- Code in `core`: its unit tests and the desktop build. Code in `app`, resources or dependencies: the `fdroidOptimized` APK, which is minified and is the one users install.
+- Code in `core`: its unit tests and the desktop build. Code in `app`, resources or dependencies: the `fdroidRelease` APK, which is minified and is the one users install.
 - Scheduler: the `verify-scheduler` skill. The tests that need the released RWKV models are skipped without their files; say so.
 - Database: a fresh database and an upgrade from the previous version.
 - Screens: the desktop app, with screenshots in the pull request. Say that a phone was not used.
@@ -91,6 +91,13 @@ Before merging:
 - Run the gate again after every commit, documentation included. Squash-merge with a neutral title and message, then start again from an up-to-date `dev`.
 - After the merge nothing stays open: the branch is deleted, and a pull request whose content arrived through another one is closed with a comment naming it.
 - Summarize for the owner, in French, what changes, what was checked and what was not, then ask.
+
+## Releases
+
+- Merging `docs/releases/X.Y.Z.md` into `dev` publishes that version. The `release` skill lists the steps.
+- One line per change that a user can see, under `### Added`, `### Changed`, `### Removed` or `### Fixed`, without technical detail. Never edit the notes of a published version to describe something new.
+- Never change the `applicationId` nor the signing key: installed apps could no longer be updated ([decision](docs/decisions/2026-12-24-own-identity-and-key.md)).
+- Afterwards, check that `main` and the tag are on the same commit, and that the release has all its files.
 
 ## Dependencies
 
