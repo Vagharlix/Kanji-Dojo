@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Debug builds install next to the regular app, give them a distinct name -->
-    <string name="app_name">Kanji Dojo FSRS</string>
+    <!-- S'installe à côté de l'app publiée : il lui faut un autre nom -->
+    <string name="app_name">Kanji Dojo FSRS debug</string>
 </resources>

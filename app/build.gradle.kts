@@ -21,7 +21,8 @@ android {
 
     compileSdk = 36
     defaultConfig {
-        applicationId = "ua.syt0r.kanji"
+        // Ne change plus après la 3.0.0 : Android y verrait une autre app, sans la progression
+        applicationId = "app.kanjidojo.fsrs"
         minSdk = 26
         targetSdk = 36
         versionCode = AppVersion.versionCode
@@ -29,28 +30,21 @@ android {
     }
 
     buildTypes {
-        val debug = getByName("debug") {
+        getByName("debug") {
             versionNameSuffix = "-debug"
             applicationIdSuffix = ".dev"
         }
 
-        val release = getByName("release") {
+        getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-        }
-
-        // Personal test build: optimized like a release (smooth UI), but installs as
-        // "Kanji Dojo FSRS" next to the regular app and signed with the test key, so it can
-        // update a debug test build without losing data
-        create("optimized") {
-            initWith(release)
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-test"
-            matchingFallbacks += listOf("release")
+            // Clé jetable de cette machine, pour pouvoir installer un build local.
+            // GitHub Actions signe ensuite l'APK avec la vraie clé, que Gradle ne voit jamais.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -63,41 +57,11 @@ android {
 
         create("fdroid") {
             dimension = "version"
-            applicationIdSuffix = ".fdroid"
         }
     }
 
     buildFeatures {
         compose = true
-    }
-
-    val keystoreFile = rootProject.file("keystore.jks")
-
-    val signedBuildSigningConfig = signingConfigs.create("signedBuild") {
-        storeFile = keystoreFile
-        System.getenv("KEYSTORE_PASS")?.let { storePassword = it }
-        System.getenv("SIGN_KEY")?.let { keyAlias = it }
-        System.getenv("SIGN_PASS")?.let { keyPassword = it }
-    }
-
-    val debugSigningConfig = signingConfigs.getByName("debug").apply {
-        // Fixed, test-only debug key (standard "android" passwords) so test builds made on
-        // different machines, e.g. GitHub Actions, can be installed as updates of each other
-        val testKeystore = file("test-debug.keystore")
-        if (testKeystore.exists()) {
-            storeFile = testKeystore
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
-
-    buildTypes.forEach {
-        it.signingConfig = if (keystoreFile.exists()) {
-            signedBuildSigningConfig
-        } else {
-            debugSigningConfig
-        }
     }
 
     dependenciesInfo {
