@@ -12,7 +12,7 @@ wanakana-core = "1.1.1"
 # Plus ancienne que son plugin : la 14 et les suivantes demandent Java 21, et la page des
 # crédits du desktop planterait. Le format de la liste est le même.
 aboutlibraries = "13.2.1"
-reorderable = "2.4.3"
+reorderable = "3.1.0"
 
 core-ktx = "1.13.1"
 appcompat = "1.7.0"
