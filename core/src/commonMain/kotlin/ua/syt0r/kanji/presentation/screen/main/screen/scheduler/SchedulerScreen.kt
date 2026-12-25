@@ -63,6 +63,7 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesSchedulerMode
 import ua.syt0r.kanji.presentation.common.AppFilterChip
 import ua.syt0r.kanji.presentation.common.AppOutlinedButton
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
+import ua.syt0r.kanji.presentation.common.PickedFileType
 import ua.syt0r.kanji.presentation.common.rememberFilePicker
 import ua.syt0r.kanji.presentation.common.resources.string.formatDecimal
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -212,7 +213,7 @@ private fun ModelsSection(viewModel: SchedulerScreenViewModel) {
     val models by viewModel.models.collectAsState()
     val importState by viewModel.importState.collectAsState()
     val uriHandler = LocalUriHandler.current
-    val openFilePicker = rememberFilePicker { viewModel.import(it) }
+    val openFilePicker = rememberFilePicker(PickedFileType.Any) { viewModel.import(it) }
     var modelToDelete by remember { mutableStateOf<RwkvModelFile?>(null) }
 
     SectionTitle(Res.string.scheduler_section_models)

@@ -22,7 +22,6 @@ import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.JvmUserDataDatabasePlatformHandler
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
-import ua.syt0r.kanji.presentation.backupScreenComponents
 
 
 actual val platformComponentsModule: Module = module {
@@ -63,7 +62,5 @@ actual val platformComponentsModule: Module = module {
     }
 
     factory<BackupArchiveHandler> { JvmBackupArchiveHandler() }
-
-    backupScreenComponents()
 
 }
