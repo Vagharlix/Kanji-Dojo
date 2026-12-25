@@ -1,29 +1,29 @@
 [versions]
 
-kotlinx-serialization = "1.8.0"
+kotlinx-serialization = "1.13.0"
 kotlinx-datetime = "0.9.1"
 compose = "1.13.0"
 compose-material-icons = "1.7.3"
 
-koin = "4.0.0"
-ktor = "3.1.2"
+koin = "4.2.2"
+ktor = "3.6.3"
 sqldelight = "2.4.1"
 wanakana-core = "1.1.1"
 # Plus ancienne que son plugin : la 14 et les suivantes demandent Java 21, et la page des
 # crédits du desktop planterait. Le format de la liste est le même.
 aboutlibraries = "13.2.1"
-reorderable = "2.4.3"
+reorderable = "3.1.0"
 
-core-ktx = "1.13.1"
-appcompat = "1.7.0"
-lifecycle = "2.8.7"
-navigation-compose = "2.8.5"
-activity-compose = "1.9.3"
+core-ktx = "1.20.0"
+appcompat = "1.8.0"
+lifecycle = "2.11.1"
+navigation-compose = "2.10.2"
+activity-compose = "1.13.1"
 work-runtime-ktx = "2.12.0"
-datastore-preferences-core = "1.1.1"
-datastore-preferences = "1.1.1"
-okio = "3.4.0"
-media3-exoplayer = "1.4.1"
+datastore-preferences-core = "1.3.0"
+datastore-preferences = "1.3.0"
+okio = "3.19.0"
+media3-exoplayer = "1.11.2"
 
 build-config = "6.1.2"
 
