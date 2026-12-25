@@ -1,8 +1,8 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableRepository
+import kotlin.time.Instant
 
 interface SrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): SrsCard?

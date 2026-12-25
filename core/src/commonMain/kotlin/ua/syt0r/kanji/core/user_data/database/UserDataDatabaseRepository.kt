@@ -1,11 +1,11 @@
 package ua.syt0r.kanji.core.user_data.database
 
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 interface ObservableRepository {
     val changesFlow: SharedFlow<Unit>

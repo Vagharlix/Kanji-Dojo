@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.srs.fsrs.FsrsConfigurationRepository
@@ -19,6 +18,7 @@ import ua.syt0r.kanji.core.time.TimeUtils
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.time.measureTime
 
 /** What every manager needs to tell which cards are due */

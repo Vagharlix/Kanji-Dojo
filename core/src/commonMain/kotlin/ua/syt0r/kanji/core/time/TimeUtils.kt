@@ -1,8 +1,8 @@
 package ua.syt0r.kanji.core.time
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlin.time.Instant
 
 interface TimeUtils {
     fun getCurrentDate(): LocalDate

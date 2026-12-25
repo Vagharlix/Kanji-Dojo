@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ua.syt0r.kanji.presentation.common.AppFilterChip
 import ua.syt0r.kanji.presentation.common.resources.string.StatsStrings
 import ua.syt0r.kanji.presentation.common.resources.string.formatDecimal
 import ua.syt0r.kanji.presentation.common.resources.string.formatPercent
@@ -68,17 +68,13 @@ fun LazyStaggeredGridScope.fsrsStatsItems(
             modifier = Modifier.horizontalScroll(rememberScrollState())
         ) {
             StatsFilter.entries.forEach {
-                FilterChip(
+                AppFilterChip(
                     selected = it == filter,
                     onClick = { statsData.selectedFilter.value = it },
-                    label = {
-                        Text(
-                            when (it) {
-                                StatsFilter.All -> strings.fsrsFilterAll
-                                StatsFilter.Letters -> strings.fsrsFilterLetters
-                                StatsFilter.Words -> strings.fsrsFilterWords
-                            }
-                        )
+                    label = when (it) {
+                        StatsFilter.All -> strings.fsrsFilterAll
+                        StatsFilter.Letters -> strings.fsrsFilterLetters
+                        StatsFilter.Words -> strings.fsrsFilterWords
                     }
                 )
             }

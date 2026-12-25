@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.core.context.startKoin
@@ -54,7 +53,7 @@ import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import ua.syt0r.kanji.core.user_data.preferences.DataStorePreferencesManager
 import ua.syt0r.kanji.core.user_data.preferences.DefaultPreferencesBackupManager
 import ua.syt0r.kanji.core.user_data.preferences.UserPreferencesMigrationManager
-import ua.syt0r.kanji.core.userdata.db.UserDataQueries
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.BasePracticeQueue
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
@@ -70,13 +69,14 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** Les révisions, sur une vraie base de données et de vrais réglages dans un dossier temporaire. */
 class StudyDataTest {
 
     private class Clock : TimeUtils {
         var offset: Duration = Duration.ZERO
-        override fun now(): Instant = kotlinx.datetime.Clock.System.now() + offset
+        override fun now(): Instant = kotlin.time.Clock.System.now() + offset
         override fun getCurrentTime() = now().toLocalDateTime(TimeZone.currentSystemDefault())
         override fun getCurrentDate() = getCurrentTime().date
     }

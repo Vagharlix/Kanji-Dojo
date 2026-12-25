@@ -3,7 +3,6 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
-import org.gradle.configurationcache.extensions.capitalized
 import java.io.File
 
 
@@ -15,8 +14,9 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
     val composeResourcesDir = File(project.rootDir, "core/src/${sourceSet.title}/composeResources")
     val assetsDir = File(composeResourcesDir, "files")
 
-    val prepareTask = tasks.create(
-        "prepareKanjiDojoAssetsFor${sourceSet.title.capitalized()}",
+    val sourceSetTitle = sourceSet.title.replaceFirstChar(Char::uppercase)
+    val prepareTask = tasks.register(
+        "prepareKanjiDojoAssetsFor$sourceSetTitle",
         PrepareAssetsTask::class.java,
         {
             this.sourceSet = sourceSet
@@ -24,7 +24,6 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
         }
     )
 
-    val sourceSetTitle = "${sourceSet.title.capitalized()}"
     val dependentTasks = setOf(
         "copyNonXmlValueResourcesFor$sourceSetTitle",
         "prepareComposeResourcesTaskFor${sourceSetTitle}"

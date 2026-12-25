@@ -1,9 +1,9 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import kotlin.time.Duration
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
+import kotlin.time.Instant
 
 sealed interface PracticeType {
     val srsPracticeType: SrsPracticeType

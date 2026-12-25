@@ -11,6 +11,7 @@ import androidx.compose.ui.text.withStyle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
+import kotlinx.datetime.number
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.withClickableUrl
@@ -210,7 +211,7 @@ object JapaneseStatsStrings : StatsStrings {
     override val heatmapLongestStreak: (Int) -> String = { "最長連続記録: ${it}日" }
     override val heatmapCurrentStreak: (Int) -> String = { "現在の連続記録: ${it}日" }
     override val heatmapSelectedDay: (LocalDate, Int) -> String = { date, reviews ->
-        "${date.year}年${date.monthNumber}月${date.dayOfMonth}日: ${reviews}回"
+        "${date.year}年${date.month.number}月${date.day}日: ${reviews}回"
     }
     override val heatmapHint: String = "日付をタップすると復習回数が表示されます"
     override val heatmapLess: String = "少"

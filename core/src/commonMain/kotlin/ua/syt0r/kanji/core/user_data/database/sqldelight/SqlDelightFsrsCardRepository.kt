@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.user_data.database.sqldelight
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
@@ -13,9 +12,10 @@ import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableUserDataRepository
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
-import ua.syt0r.kanji.core.userdata.db.Fsrs_card
-import ua.syt0r.kanji.core.userdata.db.UserDataQueries
+import ua.syt0r.kanji.core.user_data.db.Fsrs_card
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 class SqlDelightFsrsCardRepository private constructor(
     observableRepository: ObservableUserDataRepository,

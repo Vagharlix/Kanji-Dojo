@@ -2,7 +2,6 @@ package ua.syt0r.kanji.core.user_data.database.migration
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.srs.SrsCardKey
@@ -16,6 +15,7 @@ import ua.syt0r.kanji.core.user_data.database.updateState
 import ua.syt0r.kanji.migration_dialog_fsrs7_recalculating
 import ua.syt0r.kanji.migration_dialog_loading_data
 import ua.syt0r.kanji.migration_dialog_saving_changes
+import kotlin.time.Instant
 
 /**
  * Switch from FSRS-5 to FSRS-7: recalculates every card's memory state (long-term

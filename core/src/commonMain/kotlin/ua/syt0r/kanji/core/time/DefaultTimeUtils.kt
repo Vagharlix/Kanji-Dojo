@@ -1,6 +1,8 @@
 package ua.syt0r.kanji.core.time
 
 import kotlinx.datetime.*
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 object DefaultTimeUtils : TimeUtils {
 

@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Instant
 import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
@@ -26,6 +25,7 @@ import ua.syt0r.kanji.core.srs.StudyCalendar
 import ua.syt0r.kanji.core.srs.fsrs.cardKey
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import kotlin.coroutines.coroutineContext
+import kotlin.time.Instant
 
 sealed interface RwkvStatus {
     /** Not needed so far */

@@ -8,7 +8,7 @@ import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabDeck
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
-import ua.syt0r.kanji.core.userdata.db.UserDataQueries
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 
 class SqlDelightVocabPracticeRepository(
     observableRepository: ObservableUserDataRepository
@@ -53,7 +53,7 @@ class SqlDelightVocabPracticeRepository(
         }
     }
 
-    override suspend fun deleteDeck(id: Long) = writeTransaction { deleteVocabDeck(id) }
+    override suspend fun deleteDeck(id: Long): Unit = writeTransaction { deleteVocabDeck(id) }
 
     override suspend fun getDecks(): List<VocabDeck> = readTransaction {
         getVocabDecks().executeAsList().map { VocabDeck(it.id, it.title, it.position.toInt()) }
@@ -92,7 +92,7 @@ class SqlDelightVocabPracticeRepository(
         insert(deckId, data)
     }
 
-    override suspend fun deleteCard(id: Long) = writeTransaction { deleteVocabDeckEntry(id = id) }
+    override suspend fun deleteCard(id: Long): Unit = writeTransaction { deleteVocabDeckEntry(id = id) }
 
     override suspend fun getCardIdList(
         deckId: Long

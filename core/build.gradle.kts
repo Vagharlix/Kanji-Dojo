@@ -2,12 +2,13 @@
 
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
     kotlin("multiplatform")
     kotlin("plugin.compose")
     kotlin("plugin.serialization")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.compose")
     alias(libs.plugins.build.config)
     id("app.cash.sqldelight")
@@ -16,35 +17,41 @@ plugins {
 kotlin {
 
     jvm()
-    androidTarget()
+    android {
+        namespace = "ua.syt0r.kanji.core"
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
+        minSdk = 26
+
+        // Sans cela, l'APK ne contient ni les textes ni le dictionnaire
+        androidResources.enable = true
+    }
 
     // javaMain : le code Java commun à Android et au desktop
     applyDefaultHierarchyTemplate {
         common {
             group("java") {
                 withJvm()
-                withAndroidTarget()
+                // withAndroidTarget() ne voit pas la cible créée par le plugin d'Android
+                withCompilations { it.platformType == KotlinPlatformType.androidJvm }
             }
         }
     }
 
     jvmToolchain(17)
-    compilerOptions {
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-    }
 
     sourceSets {
-        val commonMain by getting {
+        commonMain {
             dependencies {
-                api(compose.ui)
-                api(compose.foundation)
-                api(compose.material)
-                api(compose.material3)
+                api(libs.compose.ui)
+                api(libs.compose.foundation)
+                api(libs.compose.material)
+                api(libs.compose.material3)
                 api(libs.material3.window.size.clazz)
-                api(compose.runtime)
-                api(compose.materialIconsExtended)
-                api(compose.components.resources)
+                api(libs.compose.runtime)
+                api(libs.compose.material.icons.extended)
+                api(libs.compose.components.resources)
 
                 api(libs.koin.core)
                 api(libs.koin.compose)
@@ -66,12 +73,12 @@ kotlin {
                 api(libs.compose.reorderable)
             }
         }
-        val commonTest by getting {
+        commonTest {
             dependencies {
                 implementation(kotlin("test"))
             }
         }
-        val androidMain by getting {
+        androidMain {
             dependencies {
                 implementation(libs.sqldelight.android.driver)
 
@@ -84,16 +91,15 @@ kotlin {
                 implementation(libs.navigation.compose)
                 api(libs.activity.compose)
                 api(libs.datastore.preferences)
-                api(compose.preview)
+                api(libs.compose.ui.tooling.preview)
 
                 api(libs.core.ktx)
                 api(libs.appcompat)
                 implementation(libs.media3.exoplayer)
             }
         }
-        val jvmMain by getting {
+        jvmMain {
             dependencies {
-                implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
             }
         }
@@ -102,7 +108,7 @@ kotlin {
 
 dependencies {
     // Affiche les aperçus dans Android Studio ; l'APK publié n'en a pas besoin
-    debugApi(compose.uiTooling)
+    androidRuntimeClasspath(libs.compose.ui.tooling)
 }
 
 compose.resources {
@@ -125,25 +131,6 @@ sqldelight {
             srcDirs("src/commonMain/sqldelight_user_data")
         }
     }
-}
-
-android {
-    namespace = "ua.syt0r.kanji.core"
-
-    compileSdk = 35
-    defaultConfig {
-        minSdk = 26
-    }
-
-    sourceSets["main"].apply {
-        manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    }
-
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
-
 }
 
 buildConfig {

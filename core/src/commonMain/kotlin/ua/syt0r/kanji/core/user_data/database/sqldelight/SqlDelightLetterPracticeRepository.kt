@@ -23,7 +23,7 @@ class SqlDelightLetterPracticeRepository(
     override suspend fun createDeckAndMerge(
         title: String,
         deckIdToMerge: List<Long>,
-    ) = writeTransaction {
+    ): Unit = writeTransaction {
         insertLetterDeck(name = title)
         val deckId = getLastInsertRowId().executeAsOne()
 
@@ -45,7 +45,7 @@ class SqlDelightLetterPracticeRepository(
         }
     }
 
-    override suspend fun deleteDeck(id: Long) = writeTransaction { deleteLetterDeck(id) }
+    override suspend fun deleteDeck(id: Long): Unit = writeTransaction { deleteLetterDeck(id) }
 
     override suspend fun updateDeck(
         id: Long,

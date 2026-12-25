@@ -1,10 +1,10 @@
 package ua.syt0r.kanji.core.srs.fsrs
 
-import kotlinx.datetime.Instant
 import kotlin.time.DurationUnit
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.StudyCalendar
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
+import kotlin.time.Instant
 
 /** A single logged review, as stored in review history. */
 data class FsrsReviewLog(

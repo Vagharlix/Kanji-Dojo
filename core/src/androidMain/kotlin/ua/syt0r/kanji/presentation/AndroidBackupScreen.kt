@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import org.koin.core.module.Module
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFile
@@ -24,6 +23,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenContrac
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenUI
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.FilePickResult
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.getDefaultBackupFileName
+import kotlin.time.Instant
 
 fun Module.backupScreenComponents() {
 

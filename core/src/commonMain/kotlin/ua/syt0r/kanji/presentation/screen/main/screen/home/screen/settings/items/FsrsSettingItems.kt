@@ -13,7 +13,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +46,7 @@ import ua.syt0r.kanji.core.srs.use_case.ApplyFsrsParametersUseCase
 import ua.syt0r.kanji.core.srs.use_case.FsrsOptimizationResult
 import ua.syt0r.kanji.core.srs.use_case.FsrsOptimizer
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.presentation.common.AppOutlinedButton
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.formatDecimal
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -272,13 +272,13 @@ class FsrsParametersSettingItem(
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
+                        AppOutlinedButton(
                             enabled = !busy,
                             onClick = { startOptimization { text = FsrsParameters.format(it) } }
                         ) {
                             Text(stringResource(Res.string.setting_fsrs_parameters_optimize))
                         }
-                        OutlinedButton(
+                        AppOutlinedButton(
                             enabled = !busy,
                             onClick = { text = FsrsParameters.format(Fsrs7.DEFAULT_PARAMETERS) }
                         ) {
