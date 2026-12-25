@@ -1,19 +1,10 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.backup
 
-import androidx.compose.runtime.Composable
 import kotlinx.datetime.LocalDateTime
 import ua.syt0r.kanji.core.file.PlatformFile
-import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 
 interface BackupScreenContract {
-
-    interface Content {
-
-        @Composable
-        operator fun invoke(navigationState: MainNavigationState)
-
-    }
 
     sealed interface ScreenState {
 
