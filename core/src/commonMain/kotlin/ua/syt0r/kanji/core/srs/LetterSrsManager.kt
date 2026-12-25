@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.srs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.datetime.LocalDate
-import ua.syt0r.kanji.core.user_data.database.LetterDeck
 import ua.syt0r.kanji.core.user_data.database.LetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -33,16 +32,20 @@ class DefaultLetterSrsManager(
     private val srsCardRepository: SrsCardRepository,
     dependencies: SrsManagerDependencies,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val reviewHistoryRepository: ReviewHistoryRepository,
+    reviewHistoryRepository: ReviewHistoryRepository,
     coroutineScope: CoroutineScope
 ) : SrsManager<String, LetterPracticeType, LetterSrsDeck>(
     deckChangesFlow = practiceRepository.changesFlow,
     srsChangesFlow = srsCardRepository.changesFlow,
     dependencies = dependencies,
+    reviewHistoryRepository = reviewHistoryRepository,
     coroutineScope = coroutineScope
 ), LetterSrsManager {
 
     override val practiceTypes: List<LetterPracticeType> = LetterPracticeType.entries
+
+    override fun getSrsKey(practiceType: LetterPracticeType, item: String): SrsCardKey =
+        practiceType.toSrsKey(item)
 
     override suspend fun getDecks(): LetterSrsDecksData {
         return getDecksInternal()
@@ -54,53 +57,15 @@ class DefaultLetterSrsManager(
 
     override suspend fun getDeckDescriptors(): List<LetterSrsDeckDescriptor> {
         val resets = srsCardRepository.getResets()
-        return practiceRepository.getDecks().map { getDeckDescriptor(it, resets) }
-    }
-
-    private suspend fun getDeckDescriptor(
-        it: LetterDeck,
-        resets: Map<SrsCardKey, List<Instant>>
-    ): LetterSrsDeckDescriptor {
-        val items = practiceRepository.getDeckCharacters(it.id)
-        val historyStats = reviewHistoryRepository
-            .getReviewHistoryStatsForKeys(keys = items.map { it })
-
-        val itemsDataMap = LetterPracticeType.entries.associateWith { practiceType ->
-            val itemsData: Map<String, SrsCardData> = items.associateWith { letter ->
-                val key = practiceType.toSrsKey(letter)
-                val card = srsCardRepository.get(key)
-                val itemReviewStats = historyStats[letter]
-                val practiceTypeStat = itemReviewStats?.practiceTypeToDataMap
-                    ?.get(practiceType.srsPracticeType.value)
-                val firstReview = reviewHistoryRepository.firstReviewSinceReset(
-                    key, card, practiceTypeStat?.firstReview, resets[key]
-                )
-                SrsCardData(
-                    key = key,
-                    card = card,
-                    status = getSrsStatus(key, card),
-                    lapses = card?.fsrsCard?.lapses ?: 0,
-                    repeats = card?.fsrsCard?.repeats ?: 0,
-                    firstReview = firstReview,
-                    firstReviewSrsDate = firstReview?.toSrsDate(),
-                    lastReview = card?.lastReview,
-                    lastReviewSrsDate = card?.lastReview?.toSrsDate(),
-                    expectedReviewDate = card?.expectedReview?.toSrsDate()
-                )
-            }
-            PracticeTypeDeckData(itemsData = itemsData)
+        return practiceRepository.getDecks().map {
+            createDeckDescriptor(
+                id = it.id,
+                title = it.name,
+                position = it.position,
+                items = practiceRepository.getDeckCharacters(it.id),
+                resets = resets
+            )
         }
-
-        return LetterSrsDeckDescriptor(
-            id = it.id,
-            title = it.name,
-            position = it.position,
-            lastReview = historyStats
-                .flatMap { it.value.practiceTypeToDataMap.values }
-                .maxOfOrNull { it.lastReview },
-            items = items,
-            itemsData = itemsDataMap
-        )
     }
 
     override suspend fun getDeckSortConfiguration(): DeckSortConfiguration {

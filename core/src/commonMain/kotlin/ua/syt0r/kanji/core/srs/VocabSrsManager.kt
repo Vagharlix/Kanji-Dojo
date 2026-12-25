@@ -32,16 +32,20 @@ class DefaultVocabSrsManager(
     private val srsCardRepository: SrsCardRepository,
     dependencies: SrsManagerDependencies,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val reviewHistoryRepository: ReviewHistoryRepository,
+    reviewHistoryRepository: ReviewHistoryRepository,
     coroutineScope: CoroutineScope
 ) : SrsManager<Long, VocabPracticeType, VocabSrsDeck>(
     deckChangesFlow = practiceRepository.changesFlow,
     srsChangesFlow = srsCardRepository.changesFlow,
     dependencies = dependencies,
+    reviewHistoryRepository = reviewHistoryRepository,
     coroutineScope = coroutineScope
 ), VocabSrsManager {
 
     override val practiceTypes: List<VocabPracticeType> = VocabPracticeType.entries
+
+    override fun getSrsKey(practiceType: VocabPracticeType, item: Long): SrsCardKey =
+        practiceType.toSrsKey(item)
 
     override suspend fun getDecks(): VocabSrsDecksData {
         return getDecksInternal()
@@ -54,45 +58,12 @@ class DefaultVocabSrsManager(
     override suspend fun getDeckDescriptors(): List<VocabSrsDeckDescriptor> {
         val resets = srsCardRepository.getResets()
         return practiceRepository.getDecks().map {
-            val items = practiceRepository.getCardIdList(it.id)
-            val historyStats = reviewHistoryRepository
-                .getReviewHistoryStatsForKeys(keys = items.map { it.toString() })
-
-            val itemsDataMap = VocabPracticeType.entries.associateWith { practiceType ->
-                val itemsData: Map<Long, SrsCardData> = items.associateWith { wordId ->
-                    val key = practiceType.toSrsKey(wordId)
-                    val card = srsCardRepository.get(key)
-                    val itemReviewStats = historyStats[wordId.toString()]
-                    val practiceTypeStat = itemReviewStats?.practiceTypeToDataMap
-                        ?.get(practiceType.srsPracticeType.value)
-                    val firstReview = reviewHistoryRepository.firstReviewSinceReset(
-                        key, card, practiceTypeStat?.firstReview, resets[key]
-                    )
-                    SrsCardData(
-                        key = key,
-                        card = card,
-                        status = getSrsStatus(key, card),
-                        lapses = card?.fsrsCard?.lapses ?: 0,
-                        repeats = card?.fsrsCard?.repeats ?: 0,
-                        firstReview = firstReview,
-                        firstReviewSrsDate = firstReview?.toSrsDate(),
-                        lastReview = card?.lastReview,
-                        lastReviewSrsDate = card?.lastReview?.toSrsDate(),
-                        expectedReviewDate = card?.expectedReview?.toSrsDate()
-                    )
-                }
-                PracticeTypeDeckData(itemsData = itemsData)
-            }
-
-            VocabSrsDeckDescriptor(
+            createDeckDescriptor(
                 id = it.id,
                 title = it.title,
                 position = it.position,
-                lastReview = historyStats
-                    .flatMap { it.value.practiceTypeToDataMap.values }
-                    .maxOfOrNull { it.lastReview },
-                items = items,
-                itemsData = itemsDataMap
+                items = practiceRepository.getCardIdList(it.id),
+                resets = resets
             )
         }
     }
