@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common
 
 import androidx.compose.runtime.MutableState
-import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenPracticeType
 import kotlin.time.Duration
 
@@ -22,43 +21,22 @@ data class DeckStudyProgress<T>(
 
 }
 
-typealias LetterDeckStudyProgress = DeckStudyProgress<String>
-typealias VocabDeckStudyProgress = DeckStudyProgress<Long>
+data class DeckDashboardItem<Item, Type : ScreenPracticeType>(
+    val deckId: Long,
+    val title: String,
+    val position: Int,
+    val elapsedSinceLastReview: Duration?,
+    val studyProgress: Map<Type, DeckStudyProgress<Item>>
+)
 
-interface DeckDashboardItem {
-    val deckId: Long
-    val title: String
-    val position: Int
-    val elapsedSinceLastReview: Duration?
-    val studyProgress: Map<ScreenPracticeType, DeckStudyProgress<out Any>>
-}
+data class DeckDashboardContent<Item, Type : ScreenPracticeType>(
+    val listState: DeckDashboardListState<Item, Type>,
+    val practiceTypeItems: List<DeckDashboardPracticeTypeItem<Type>>,
+    val selectedPracticeTypeItem: MutableState<DeckDashboardPracticeTypeItem<Type>>
+)
 
-data class LetterDeckDashboardItem(
-    override val deckId: Long,
-    override val title: String,
-    override val position: Int,
-    override val elapsedSinceLastReview: Duration?,
-    val writingProgress: LetterDeckStudyProgress,
-    val readingProgress: LetterDeckStudyProgress
-) : DeckDashboardItem {
-
-    override val studyProgress: Map<ScreenPracticeType, LetterDeckStudyProgress> = mapOf(
-        ScreenLetterPracticeType.Writing to writingProgress,
-        ScreenLetterPracticeType.Reading to readingProgress
-    )
-
-}
-
-data class VocabDeckDashboardItem(
-    override val deckId: Long,
-    override val title: String,
-    override val position: Int,
-    override val elapsedSinceLastReview: Duration?,
-    override val studyProgress: Map<ScreenPracticeType, VocabDeckStudyProgress>,
-) : DeckDashboardItem
-
-data class DeckDashboardListState(
-    val items: List<DeckDashboardItem>,
+data class DeckDashboardListState<Item, Type : ScreenPracticeType>(
+    val items: List<DeckDashboardItem<Item, Type>>,
     val sortByReviewTime: Boolean,
     val showDailyNewIndicator: Boolean,
     val mode: MutableState<DeckDashboardListMode>
@@ -74,7 +52,7 @@ sealed interface DeckDashboardListMode {
     ) : DeckDashboardListMode
 
     data class SortMode(
-        val reorderedList: MutableState<List<DeckDashboardItem>>,
+        val reorderedList: MutableState<List<DeckDashboardItem<*, *>>>,
         val sortByReviewTime: MutableState<Boolean>
     ) : DeckDashboardListMode
 
@@ -86,6 +64,6 @@ data class DecksMergeRequestData(
 )
 
 data class DecksSortRequestData(
-    val reorderedList: List<DeckDashboardItem>,
+    val reorderedList: List<DeckDashboardItem<*, *>>,
     val sortByTime: Boolean
 )

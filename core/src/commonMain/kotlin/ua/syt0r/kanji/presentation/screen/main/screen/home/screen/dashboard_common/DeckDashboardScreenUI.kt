@@ -1,4 +1,4 @@
-package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard
+package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -16,33 +17,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
+import ua.syt0r.kanji.presentation.common.ScreenPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardEmptyState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardLoadedStateContainer
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksMergeRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.VocabDeckDashboardItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addMergeItems
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addSortItems
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.deckDashboardListModeButtons
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.ui.VocabDashboardBottomBarUI
 
-
+/** @param content `null` pendant le chargement */
 @Composable
-fun VocabDashboardScreenUI(
-    screenState: State<ScreenState>,
+fun <Item, Type : ScreenPracticeType> DeckDashboardScreenUI(
+    content: State<DeckDashboardContent<Item, Type>?>,
     mergeDecks: (DecksMergeRequestData) -> Unit,
     sortDecks: (DecksSortRequestData) -> Unit,
-    navigateToDeckDetails: (VocabDeckDashboardItem) -> Unit,
-    navigateToDeckEdit: (VocabDeckDashboardItem) -> Unit,
-    startQuickPractice: (VocabDeckDashboardItem, ScreenVocabPracticeType, List<Long>) -> Unit,
+    navigateToDeckDetails: (DeckDashboardItem<Item, Type>) -> Unit,
+    navigateToDeckEdit: (DeckDashboardItem<Item, Type>) -> Unit,
+    startQuickPractice: (DeckDashboardItem<Item, Type>, Type, List<Item>) -> Unit,
     createDeck: () -> Unit
 ) {
 
@@ -53,36 +41,36 @@ fun VocabDashboardScreenUI(
     ) {
 
         AnimatedContent(
-            targetState = screenState.value,
+            targetState = content.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
             modifier = Modifier.fillMaxSize()
-        ) { screenState ->
+        ) { loadedContent ->
 
-            when (screenState) {
-                ScreenState.Loading -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
-                is ScreenState.Loaded -> {
-                    if (screenState.listState.items.isEmpty()) {
+            when (loadedContent) {
+                null -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
+                else -> {
+                    if (loadedContent.listState.items.isEmpty()) {
                         DeckDashboardEmptyState()
                     } else {
                         val practiceType = remember {
-                            derivedStateOf { screenState.selectedPracticeTypeItem.value.practiceType }
+                            derivedStateOf { loadedContent.selectedPracticeTypeItem.value.practiceType }
                         }
                         DeckDashboardLoadedStateContainer(extraListSpacerState) {
 
-                            if (screenState.listState.items.size > 1) {
+                            if (loadedContent.listState.items.size > 1) {
                                 deckDashboardListModeButtons(
-                                    listState = screenState.listState,
+                                    listState = loadedContent.listState,
                                     mergeDecks = mergeDecks,
                                     sortDecks = sortDecks
                                 )
                             }
 
-                            when (val currentMode = screenState.listState.mode.value) {
+                            when (val currentMode = loadedContent.listState.mode.value) {
                                 is DeckDashboardListMode.Browsing -> {
-                                    screenState.listState.addBrowseItems(
+                                    loadedContent.listState.addBrowseItems(
                                         scope = this,
                                         practiceType = practiceType,
-                                        showNewIndicator = screenState.listState.showDailyNewIndicator,
+                                        showNewIndicator = loadedContent.listState.showDailyNewIndicator,
                                         navigateToDetails = navigateToDeckDetails,
                                         navigateToEdit = navigateToDeckEdit,
                                         navigateToPractice = startQuickPractice
@@ -90,14 +78,14 @@ fun VocabDashboardScreenUI(
                                 }
 
                                 is DeckDashboardListMode.MergeMode -> {
-                                    screenState.listState.addMergeItems(
+                                    loadedContent.listState.addMergeItems(
                                         scope = this,
                                         listMode = currentMode
                                     )
                                 }
 
                                 is DeckDashboardListMode.SortMode -> {
-                                    screenState.listState.addSortItems(
+                                    loadedContent.listState.addSortItems(
                                         scope = this,
                                         listMode = currentMode
                                     )
@@ -110,33 +98,42 @@ fun VocabDashboardScreenUI(
 
         }
 
-        VocabDashboardBottomBarUI(
-            state = screenState,
-            navigateToDeckPicker = createDeck,
+        AnimatedContent(
+            targetState = content.value,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
             modifier = Modifier.align(Alignment.BottomCenter)
                 .onGloballyPositioned { extraListSpacerState.updateOverlay(it) }
-        )
+                .fillMaxWidth()
+        ) { loadedContent ->
+
+            when (loadedContent) {
+                null -> Box(Modifier.fillMaxWidth())
+                else -> DeckDashboardBottomBar(
+                    items = loadedContent.practiceTypeItems,
+                    selectedItem = loadedContent.selectedPracticeTypeItem,
+                    onFabClick = createDeck
+                )
+            }
+
+        }
 
     }
 
 }
 
-
-private fun DeckDashboardListState.addBrowseItems(
+private fun <Item, Type : ScreenPracticeType> DeckDashboardListState<Item, Type>.addBrowseItems(
     scope: LazyListScope,
-    practiceType: State<ScreenVocabPracticeType>,
+    practiceType: State<Type>,
     showNewIndicator: Boolean,
-    navigateToDetails: (VocabDeckDashboardItem) -> Unit,
-    navigateToEdit: (VocabDeckDashboardItem) -> Unit,
-    navigateToPractice: (VocabDeckDashboardItem, ScreenVocabPracticeType, List<Long>) -> Unit,
+    navigateToDetails: (DeckDashboardItem<Item, Type>) -> Unit,
+    navigateToEdit: (DeckDashboardItem<Item, Type>) -> Unit,
+    navigateToPractice: (DeckDashboardItem<Item, Type>, Type, List<Item>) -> Unit,
 ) = scope.apply {
 
     items(
         items = items,
         key = { DeckDashboardListMode.Browsing::class.simpleName to it.deckId }
     ) { item ->
-
-        item as VocabDeckDashboardItem
 
         val studyProgress = remember {
             derivedStateOf { item.studyProgress.getValue(practiceType.value) }

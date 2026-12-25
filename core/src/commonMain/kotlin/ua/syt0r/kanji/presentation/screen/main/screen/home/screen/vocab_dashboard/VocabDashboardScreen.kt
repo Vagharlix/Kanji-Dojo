@@ -8,16 +8,17 @@ import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardScreenUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 
 @Composable
 fun VocabDashboardScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: VocabDashboardScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: VocabDashboardViewModel = getMultiplatformViewModel()
 ) {
 
-    VocabDashboardScreenUI(
-        screenState = viewModel.screenState.collectAsState(),
+    DeckDashboardScreenUI(
+        content = viewModel.content.collectAsState(),
         mergeDecks = { viewModel.mergeDecks(it) },
         sortDecks = { viewModel.sortDecks(it) },
         createDeck = {

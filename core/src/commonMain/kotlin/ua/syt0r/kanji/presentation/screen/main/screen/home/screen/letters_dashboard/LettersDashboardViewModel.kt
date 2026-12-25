@@ -1,118 +1,53 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.logger.Logger
+import kotlinx.coroutines.flow.Flow
+import ua.syt0r.kanji.core.srs.LetterPracticeType
+import ua.syt0r.kanji.core.srs.LetterSrsDecksData
+import ua.syt0r.kanji.core.srs.LetterSrsManager
+import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
+import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.LetterPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
-import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
-import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksMergeRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardPracticeTypeItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenContract.ScreenState
-import kotlin.time.Duration.Companion.seconds
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardSource
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardViewModel
 
-
-@OptIn(FlowPreview::class)
 class LettersDashboardViewModel(
-    private val viewModelScope: CoroutineScope,
-    loadDataUseCase: LettersDashboardScreenContract.LoadDataUseCase,
-    private val updateSortUseCase: LettersDashboardScreenContract.UpdateSortUseCase,
-    private val appPreferences: PreferencesContract.AppPreferences,
-    private val mergeDecksUseCase: LettersDashboardScreenContract.MergeDecksUseCase
-) : LettersDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
+    viewModelScope: CoroutineScope,
+    source: LettersDashboardSource,
+    timeUtils: TimeUtils
+) : DeckDashboardViewModel<String, LetterPracticeType, ScreenLetterPracticeType>(
+    viewModelScope = viewModelScope,
+    source = source,
+    timeUtils = timeUtils
+)
 
-    override val lifecycleState: MutableStateFlow<LifecycleState> =
-        MutableStateFlow(LifecycleState.Hidden)
+class LettersDashboardSource(
+    private val srsManager: LetterSrsManager,
+    private val practiceRepository: LetterPracticeRepository,
+    private val appPreferences: PreferencesContract.AppPreferences
+) : DeckDashboardSource<String, LetterPracticeType, ScreenLetterPracticeType> {
 
-    private val sortRequestsChannel = Channel<DecksSortRequestData>()
+    override val dataChangeFlow: Flow<Unit> = srsManager.dataChangeFlow
 
-    override val state = mutableStateOf<ScreenState>(ScreenState.Loading)
+    override val practiceTypes: Map<LetterPracticeType, ScreenLetterPracticeType> =
+        ScreenLetterPracticeType.entries.associateBy { it.dataType }
 
-    init {
-        loadDataUseCase.load(lifecycleState)
-            .onEach {
-                state.value = when (it) {
-                    is RefreshableData.Loaded -> {
-                        val screenData = it.value
-                        val sortByTimeEnabled = appPreferences
-                            .letterDashboardSortByTime.get()
-                        val listState = DeckDashboardListState(
-                            items = screenData.items,
-                            sortByReviewTime = sortByTimeEnabled,
-                            showDailyNewIndicator = screenData.dailyLimitEnabled,
-                            mode = mutableStateOf(DeckDashboardListMode.Browsing)
-                        )
+    override val sortByTime: SuspendedProperty<Boolean> = appPreferences.letterDashboardSortByTime
 
-                        val practiceTypeItems = ScreenLetterPracticeType.values()
-                            .map { practiceType ->
-                                val hasPendingReviews = listState.items.any {
-                                    it.studyProgress.getValue(practiceType).run {
-                                        dailyNew.isNotEmpty() || dailyDue.isNotEmpty()
-                                    }
-                                }
-                                LetterDeckDashboardPracticeTypeItem(
-                                    practiceType = practiceType,
-                                    hasPendingReviews = hasPendingReviews
-                                )
-                            }
+    override suspend fun getDecks(): LetterSrsDecksData = srsManager.getDecks()
 
-                        val practiceType = ScreenLetterPracticeType.from(
-                            appPreferences.letterDashboardPracticeType.get()
-                        )
+    override suspend fun mergeDecks(title: String, deckIds: List<Long>) =
+        practiceRepository.createDeckAndMerge(title, deckIds)
 
-                        val selectedItemState = mutableStateOf(
-                            practiceTypeItems.first { it.practiceType == practiceType }
-                        )
+    override suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>) =
+        practiceRepository.updateDeckPositions(deckIdToPositionMap)
 
-                        snapshotFlow { selectedItemState.value }
-                            .map { it.practiceType.preferencesType }
-                            .onEach { appPreferences.letterDashboardPracticeType.set(it) }
-                            .launchIn(viewModelScope)
+    override suspend fun getSelectedPracticeType(): ScreenLetterPracticeType =
+        ScreenLetterPracticeType.from(appPreferences.letterDashboardPracticeType.get())
 
-                        ScreenState.Loaded(
-                            listState = listState,
-                            practiceTypeItems = practiceTypeItems,
-                            selectedPracticeTypeItem = selectedItemState,
-                        )
-                    }
-
-                    is RefreshableData.Loading -> ScreenState.Loading
-                }
-            }
-            .launchIn(viewModelScope)
-
-        sortRequestsChannel.consumeAsFlow()
-            // To avoid infinite loading when rapidly clicking on apply sort button
-            .debounce(1.seconds)
-            .onEach { updateSortUseCase.update(it) }
-            .launchIn(viewModelScope)
-    }
-
-    override fun mergeDecks(data: DecksMergeRequestData) {
-        Logger.d("data[$data]")
-        state.value = ScreenState.Loading
-        viewModelScope.launch { mergeDecksUseCase(data) }
-    }
-
-    override fun sortDecks(data: DecksSortRequestData) {
-        Logger.d("data[$data]")
-        state.value = ScreenState.Loading
-        viewModelScope.launch { sortRequestsChannel.send(data) }
-    }
+    override suspend fun setSelectedPracticeType(practiceType: ScreenLetterPracticeType) =
+        appPreferences.letterDashboardPracticeType.set(practiceType.preferencesType)
 
 }
