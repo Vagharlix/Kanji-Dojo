@@ -141,7 +141,10 @@ private fun ReminderDialog(
     val context = LocalContext.current
     val hasNotificationPermission by context.isNotificationPermissionGranted()
 
-    val timePickerState = rememberTimePickerState()
+    val timePickerState = rememberTimePickerState(
+        initialHour = configuration.time.hour,
+        initialMinute = configuration.time.minute
+    )
 
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,

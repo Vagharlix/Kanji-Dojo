@@ -14,3 +14,4 @@
 ### Fixed
 
 - The app no longer writes your reviews and the letters you open to the log of the phone.
+- The settings of the daily reminder open on the time you saved instead of midnight, so *Apply* no longer changes it by mistake.
