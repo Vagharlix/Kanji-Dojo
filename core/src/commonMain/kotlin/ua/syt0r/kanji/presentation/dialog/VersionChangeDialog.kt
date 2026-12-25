@@ -49,6 +49,17 @@ fun VersionChangeDialog(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
+                version("3.1.0", LocalDate(2026, 12, 25)) {
+                    append(
+                        """
+                        - The settings of the daily reminder open on the time you saved instead of midnight
+                        - The app no longer writes your reviews to the log of the phone
+                        - Removed the permission to use the Internet: links open in your browser
+                        - Feedback, Downloads and About link to this app
+                        - Removed the Social menu and the list of recent donations
+                        """.trimIndent()
+                    )
+                }
                 version("3.0.0", LocalDate(2026, 12, 24)) {
                     append(
                         """
