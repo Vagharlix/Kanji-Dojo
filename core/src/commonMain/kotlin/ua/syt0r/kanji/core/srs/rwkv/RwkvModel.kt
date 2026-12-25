@@ -1,101 +1,11 @@
 package ua.syt0r.kanji.core.srs.rwkv
 
 import kotlin.math.exp
-import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.sqrt
 import kotlin.math.tanh
 
-/** The five recurrent streams of the model, in the order used by the weights file. */
-object RwkvStream {
-    const val Card = 0
-    const val Deck = 1
-    const val Note = 2
-    const val Preset = 3
-    const val User = 4
-    const val Count = 5
-}
-
 const val RWKV_FEATURES_COUNT = 92
-
-/** Position of the parts of one entity's state inside a flat array, for one stream. */
-class RwkvStateLayout(
-    val width: Int,
-    val heads: Int,
-    val headSize: Int,
-    val hasChannelMixer: BooleanArray
-) {
-
-    val layers: Int = hasChannelMixer.size
-    val matrixSize: Int = heads * headSize * headSize
-
-    val shiftOffsets = IntArray(layers)
-    val matrixOffsets = IntArray(layers)
-    val channelShiftOffsets = IntArray(layers)
-    val size: Int
-
-    init {
-        var offset = 0
-        for (layer in 0 until layers) {
-            shiftOffsets[layer] = offset
-            offset += width
-            matrixOffsets[layer] = offset
-            offset += matrixSize
-            if (hasChannelMixer[layer]) {
-                channelShiftOffsets[layer] = offset
-                offset += width
-            } else {
-                channelShiftOffsets[layer] = -1
-            }
-        }
-        size = offset
-    }
-
-}
-
-/** Prediction for one row: chance of each answer now, and optionally the forgetting curve. */
-class RwkvOutput(curveSize: Int) {
-    val ratings = FloatArray(4)
-    val curve = FloatArray(curveSize)
-
-    /** Chance to recall the card, i.e. to answer anything but Again */
-    val recall: Float
-        get() = (1f - ratings[0]).coerceIn(PROBABILITY_CLAMP, 1f - PROBABILITY_CLAMP)
-
-    private companion object {
-        const val PROBABILITY_CLAMP = 1e-5f
-    }
-}
-
-/** Mixture of power curves: chance to recall the card after some time without a review. */
-class RwkvCurve(private val values: FloatArray) {
-
-    private val count = values.size / 3
-    private val weights = DoubleArray(count)
-    private val scales = DoubleArray(count)
-    private val decays = DoubleArray(count)
-
-    init {
-        val highest = (0 until count).maxOf { values[it].toDouble() }
-        for (i in 0 until count) {
-            weights[i] = exp(values[i] - highest)
-            scales[i] = 1e-7 + exp(values[count + i].toDouble().coerceIn(-25.0, 25.0))
-            decays[i] = exp(values[2 * count + i].toDouble().coerceIn(-25.0, 25.0))
-        }
-        val total = weights.sum()
-        for (i in 0 until count) weights[i] /= total
-    }
-
-    fun recall(seconds: Double): Double {
-        val time = max(seconds, 1.0)
-        var result = 0.0
-        for (i in 0 until count) {
-            result += weights[i] * exp(-decays[i] * ln(1 + time / scales[i]))
-        }
-        return 1e-5 + (1 - 2e-5) * result
-    }
-
-}
 
 /**
  * Recurrent form of the "Small" and "Tiny" RWKV schedulers. Layer counts, optional channel mixers
@@ -103,11 +13,11 @@ class RwkvCurve(private val values: FloatArray) {
  * each thread needs its own [Workspace].
  * Origine de l'architecture et licence : THIRD_PARTY_NOTICES.md.
  */
-class RwkvModel private constructor(
+class RwkvModel internal constructor(
     private val inputHidden: Linear,
     private val inputNorm: Norm,
     private val inputOutput: Linear,
-    private val blocks: Array<Array<Block>>,
+    private val blocks: Array<Array<RwkvBlock>>,
     private val outputNorm: Norm,
     private val curveHidden: Linear,
     private val curveNorm: Norm,
@@ -320,7 +230,7 @@ class RwkvModel private constructor(
     }
 
     private fun attention(
-        block: Block,
+        block: RwkvBlock,
         matrix: FloatArray,
         matrixOffset: Int,
         newMatrix: FloatArray?,
@@ -391,269 +301,15 @@ class RwkvModel private constructor(
         }
     }
 
-    private class ChannelMixer(
-        val norm: Norm,
-        val lerp: FloatArray,
-        val key: Linear,
-        val value: Linear
-    )
-
-    private class Block(
-        val norm: Norm,
-        val lerp: FloatArray,
-        val receptance: Linear,
-        val key: Linear,
-        val value: Linear,
-        val output: Linear,
-        val keyScale: Linear,
-        val valueScale: Linear,
-        val valueMixDown: Linear?,
-        val valueMixUp: Linear?,
-        val rateDown: Linear,
-        val rateUp: Linear,
-        val decayDown: Linear,
-        val decayUp: Linear,
-        val gateDown: Linear,
-        val gateUp: Linear,
-        val groupNorm: Norm,
-        val bonus: FloatArray,
-        val channelMixer: ChannelMixer?
-    ) {
-        val maxRank = listOfNotNull(valueMixDown, rateDown, decayDown, gateDown)
-            .maxOf { it.outputs }
-        val channelWidth = channelMixer?.key?.outputs ?: 0
-    }
-
     companion object {
 
         private const val IGNORED_FEATURE = 22
         private const val GROUP_NORM_EPSILON = 6.4e-4f
         private const val DECAY_SCALE = 0.60653066f
-        private const val MAX_LAYERS = 16
 
         /** @throws RwkvInvalidModelException when the file is damaged or another architecture */
-        fun load(bytes: ByteArray): RwkvModel = Loader(RwkvWeights.parse(bytes)).load()
+        fun load(bytes: ByteArray): RwkvModel = RwkvModelLoader(RwkvWeights.parse(bytes)).load()
 
-        private class Loader(private val tensors: Map<String, RwkvTensor>) {
-
-            fun load(): RwkvModel {
-                val width = tensor("features2card.3.weight").rows
-                val bonus = tensor("rwkv_modules.0.blocks.0.time_mixer.bonus")
-                if (bonus.dims.size != 4) unsupported("bonus")
-                val heads = bonus.dims[2]
-                val headSize = bonus.dims[3]
-                if (heads * headSize != width) unsupported("head size")
-
-                val inputHidden = linear("features2card.0", inputs = RWKV_FEATURES_COUNT)
-                val inputOutput = linear("features2card.3", inputHidden.outputs, width)
-                val blocks = Array(RwkvStream.Count) { stream ->
-                    val layers = (0 until MAX_LAYERS).takeWhile {
-                        "rwkv_modules.$stream.blocks.$it.time_mixer.layer_norm.weight" in tensors
-                    }
-                    if (layers.isEmpty()) unsupported("stream $stream")
-                    Array(layers.size) { block(stream, it, width, heads) }
-                }
-                val curveHidden = linear("head_w.0", width)
-                val curveProjection = linear("head_w.4", curveHidden.outputs)
-                val curveWeights = curveHead("gru_w", curveProjection.outputs)
-                val ratingHidden = linear("head_p.0", width)
-
-                return RwkvModel(
-                    inputHidden = inputHidden,
-                    inputNorm = norm("features2card.2", inputHidden.outputs),
-                    inputOutput = inputOutput,
-                    blocks = blocks,
-                    outputNorm = norm("prehead_norm", width),
-                    curveHidden = curveHidden,
-                    curveNorm = norm("head_w.2", curveHidden.outputs),
-                    curveProjection = curveProjection,
-                    curveWeights = curveWeights,
-                    curveScales = curveHead("gru_s", curveProjection.outputs, curveWeights.outputs),
-                    curveDecays = curveHead("gru_d", curveProjection.outputs, curveWeights.outputs),
-                    ratingHidden = ratingHidden,
-                    ratingOutput = linear("p_linear", ratingHidden.outputs, 4),
-                    layouts = Array(RwkvStream.Count) { stream ->
-                        RwkvStateLayout(
-                            width = width,
-                            heads = heads,
-                            headSize = headSize,
-                            hasChannelMixer = BooleanArray(blocks[stream].size) {
-                                blocks[stream][it].channelMixer != null
-                            }
-                        )
-                    }
-                )
-            }
-
-            private fun block(stream: Int, layer: Int, width: Int, heads: Int): Block {
-                val time = "rwkv_modules.$stream.blocks.$layer.time_mixer"
-                val channel = "rwkv_modules.$stream.blocks.$layer.channel_mixer"
-
-                val valueMixDown = if (layer == 0) null else linear("$time.v_lora_simple.A", width)
-                val rateDown = linear("$time.a_lora_simple.A", width)
-                val decayDown = linear("$time.d_lora_mlp.A", width)
-                val gateDown = linear("$time.lora_A_g", width)
-
-                // Layers without a channel mixer keep 1x1 placeholders in the file
-                val hasChannelMixer = tensor("$channel.W_k.weight").cols == width
-                val channelMixer = if (hasChannelMixer) {
-                    val key = linear("$channel.W_k", width)
-                    ChannelMixer(
-                        norm = norm("$channel.layer_norm", width),
-                        lerp = vector("$channel.lerp_k", width),
-                        key = key,
-                        value = linear("$channel.W_v", key.outputs, width)
-                    )
-                } else {
-                    null
-                }
-
-                return Block(
-                    norm = norm("$time.layer_norm", width),
-                    lerp = vector("$time.rkvdag_lerp", width * 8),
-                    receptance = linear("$time.W_r", width, width),
-                    key = linear("$time.W_k", width, width),
-                    value = linear("$time.W_v", width, width),
-                    output = linear("$time.W_o", width, width),
-                    keyScale = linear("$time.k_scale_linear", width, heads),
-                    valueScale = linear("$time.v_scale_linear", width, heads),
-                    valueMixDown = valueMixDown,
-                    valueMixUp = valueMixDown
-                        ?.let { linear("$time.v_lora_simple.B_and_lamb", it.outputs, width) },
-                    rateDown = rateDown,
-                    rateUp = linear("$time.a_lora_simple.B_and_lamb", rateDown.outputs, width),
-                    decayDown = decayDown,
-                    decayUp = linear("$time.d_lora_mlp.B_and_lamb", decayDown.outputs, width),
-                    gateDown = gateDown,
-                    gateUp = linear("$time.lora_B_g", gateDown.outputs, width),
-                    groupNorm = norm("$time.out_group_norm", width),
-                    bonus = vector("$time.bonus", width),
-                    channelMixer = channelMixer
-                )
-            }
-
-            private fun tensor(name: String): RwkvTensor = tensors[name] ?: unsupported(name)
-
-            private fun linear(name: String, inputs: Int, outputs: Int? = null): Linear =
-                matrix("$name.weight", "$name.bias", inputs, outputs)
-
-            private fun curveHead(name: String, inputs: Int, outputs: Int? = null): Linear =
-                matrix("${name}_weight", "${name}_bias", inputs, outputs)
-
-            private fun matrix(
-                weightName: String,
-                biasName: String,
-                inputs: Int,
-                outputs: Int?
-            ): Linear {
-                val weight = tensor(weightName)
-                if (weight.dims.size != 2 || weight.cols != inputs) unsupported(weightName)
-                if (outputs != null && weight.rows != outputs) unsupported(weightName)
-                val bias = tensors[biasName]?.values
-                if (bias != null && bias.size != weight.rows) unsupported(biasName)
-                return Linear(weight.columns, bias, weight.rows, inputs)
-            }
-
-            private fun norm(name: String, size: Int) =
-                Norm(vector("$name.weight", size), vector("$name.bias", size))
-
-            private fun vector(name: String, size: Int): FloatArray = tensor(name).values
-                .also { if (it.size != size) unsupported(name) }
-
-            private fun unsupported(name: String): Nothing =
-                throw RwkvInvalidModelException("Unsupported model architecture: $name")
-
-        }
-
-        private fun sigmoid(x: Float): Float = 1f / (1f + exp(-x))
-
-        private fun sigmoid(x: FloatArray) {
-            for (i in x.indices) x[i] = sigmoid(x[i])
-        }
-
-        private fun silu(x: FloatArray) {
-            for (i in x.indices) x[i] *= sigmoid(x[i])
-        }
-
-        private fun relu(x: FloatArray) {
-            for (i in x.indices) x[i] = max(x[i], 0f)
-        }
-
-        private fun softmax(x: FloatArray) {
-            var highest = x[0]
-            for (value in x) highest = max(highest, value)
-            var total = 0f
-            for (i in x.indices) {
-                x[i] = exp(x[i] - highest)
-                total += x[i]
-            }
-            for (i in x.indices) x[i] /= total
-        }
-
-        private fun normalize(x: FloatArray, offset: Int, size: Int, scale: Float) {
-            var squares = 0f
-            for (i in offset until offset + size) squares += x[i] * x[i]
-            val factor = scale / max(sqrt(squares), 1e-12f)
-            for (i in offset until offset + size) x[i] *= factor
-        }
-
-    }
-
-}
-
-/** y = W x + b, with the weights stored by column so that the inner loop can be vectorized. */
-internal class Linear(
-    private val columns: FloatArray,
-    private val bias: FloatArray?,
-    val outputs: Int,
-    private val inputs: Int
-) {
-
-    fun apply(x: FloatArray, y: FloatArray) {
-        val n = outputs
-        if (bias != null) bias.copyInto(y, 0, 0, n) else y.fill(0f, 0, n)
-        val columns = columns
-        var column = 0
-        while (column + 4 <= inputs) {
-            val a = x[column]
-            val b = x[column + 1]
-            val c = x[column + 2]
-            val d = x[column + 3]
-            val offsetA = column * n
-            val offsetB = offsetA + n
-            val offsetC = offsetB + n
-            val offsetD = offsetC + n
-            for (i in 0 until n) {
-                y[i] = y[i] + a * columns[offsetA + i] + b * columns[offsetB + i] +
-                        c * columns[offsetC + i] + d * columns[offsetD + i]
-            }
-            column += 4
-        }
-        while (column < inputs) {
-            val a = x[column]
-            val offset = column * n
-            for (i in 0 until n) y[i] += a * columns[offset + i]
-            column++
-        }
-    }
-
-}
-
-/** Layer normalization with learned scale and offset. */
-internal class Norm(val weight: FloatArray, val bias: FloatArray) {
-
-    fun apply(x: FloatArray, y: FloatArray) {
-        val n = weight.size
-        var mean = 0f
-        for (i in 0 until n) mean += x[i]
-        mean /= n
-        var variance = 0f
-        for (i in 0 until n) {
-            val difference = x[i] - mean
-            variance += difference * difference
-        }
-        val scale = 1f / sqrt(variance / n + 1e-5f)
-        for (i in 0 until n) y[i] = (x[i] - mean) * scale * weight[i] + bias[i]
     }
 
 }
