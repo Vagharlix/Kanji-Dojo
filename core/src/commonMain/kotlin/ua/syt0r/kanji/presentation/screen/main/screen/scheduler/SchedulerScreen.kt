@@ -18,13 +18,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -62,6 +60,8 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesInstantDueDates
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesReviewOrder
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSchedulerMode
+import ua.syt0r.kanji.presentation.common.AppFilterChip
+import ua.syt0r.kanji.presentation.common.AppOutlinedButton
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.rememberFilePicker
 import ua.syt0r.kanji.presentation.common.resources.string.formatDecimal
@@ -199,7 +199,7 @@ private fun StatusSection(viewModel: SchedulerScreenViewModel) {
             )
         }
         if (status == RwkvStatus.Ready || status is RwkvStatus.Failed) {
-            OutlinedButton(onClick = { viewModel.rebuild() }) {
+            AppOutlinedButton(onClick = { viewModel.rebuild() }) {
                 Text(stringResource(Res.string.scheduler_status_rebuild))
             }
         }
@@ -241,13 +241,13 @@ private fun ModelsSection(viewModel: SchedulerScreenViewModel) {
             style = MaterialTheme.typography.bodyMedium
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { uriHandler.openUri(INSTANT_MODEL_URL) }) {
+            AppOutlinedButton(onClick = { uriHandler.openUri(INSTANT_MODEL_URL) }) {
                 Text(stringResource(Res.string.scheduler_model_download_instant))
             }
-            OutlinedButton(onClick = { uriHandler.openUri(CURVE_MODEL_URL) }) {
+            AppOutlinedButton(onClick = { uriHandler.openUri(CURVE_MODEL_URL) }) {
                 Text(stringResource(Res.string.scheduler_model_download_curve))
             }
-            OutlinedButton(
+            AppOutlinedButton(
                 enabled = importState != ImportState.Importing,
                 onClick = openFilePicker
             ) {
@@ -347,7 +347,7 @@ private fun CurveSection(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        OutlinedButton(
+        AppOutlinedButton(
             enabled = state != RescheduleState.Running,
             onClick = { showDialog = true }
         ) {
@@ -399,12 +399,12 @@ private fun EvaluationSection(viewModel: SchedulerScreenViewModel) {
                     progress = { current.progress },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedButton(onClick = { viewModel.cancelEvaluation() }) {
+                AppOutlinedButton(onClick = { viewModel.cancelEvaluation() }) {
                     Text(resolveString { settings.pickerDialogCancel })
                 }
             }
 
-            else -> OutlinedButton(
+            else -> AppOutlinedButton(
                 enabled = models.isNotEmpty(),
                 onClick = { viewModel.evaluate() }
             ) {
@@ -560,10 +560,10 @@ private fun <T> ChoiceRow(
                 Text(stringResource(description))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     options.forEach { option ->
-                        FilterChip(
+                        AppFilterChip(
                             selected = option == selected,
                             onClick = { scope.launch { property.set(option) } },
-                            label = { Text(stringResource(name(option))) }
+                            label = stringResource(name(option))
                         )
                     }
                 }
