@@ -102,5 +102,6 @@ Before merging:
 ## Dependencies
 
 - Redo a Dependabot pull request on a fresh branch when it started from an old base, then close the original with a link to the new one.
+- Changing a version means writing `gradle/verification-metadata.xml` again: [CONTRIBUTING.md](CONTRIBUTING.md#update-a-dependency) gives the command. Dependabot does not do it, so its Gradle pull requests fail and are always redone.
 - Kotlin, Compose, the Android Gradle plugin and SQLDelight must stay compatible with each other: update them together when one requires it.
 - Pin actions to a commit, with the version in a comment, and give each workflow the smallest permissions.

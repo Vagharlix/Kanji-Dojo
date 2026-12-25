@@ -52,6 +52,16 @@ node --test .github/scripts/*.test.mjs
 
 CI also runs a SonarQube analysis of every pull request opened from this repository.
 
+## Update a dependency
+
+Gradle refuses a file whose checksum isn't in `gradle/verification-metadata.xml`, so that a tampered library can't reach the signed APK. After changing a version, delete that file and write it again:
+
+```bash
+./gradlew --refresh-dependencies --write-verification-metadata sha256 :core:jvmTest :desktopApp:assemble :app:assembleRelease :app:assembleDebug sonar -Dsonar.scanner.internal.dumpToFile=/dev/null
+```
+
+CI downloads everything again and compares. Checksums are written for Linux: on another system, Gradle asks for a few more.
+
 ## Pull requests
 
 - Branch from `dev` and target `dev`. GitHub proposes `main` by default: change it.
