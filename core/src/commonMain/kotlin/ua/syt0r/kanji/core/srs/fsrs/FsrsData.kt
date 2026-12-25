@@ -1,7 +1,7 @@
 package ua.syt0r.kanji.core.srs.fsrs
 
-import kotlinx.datetime.Instant
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 data class FsrsCard(
     val status: FsrsCardStatus,

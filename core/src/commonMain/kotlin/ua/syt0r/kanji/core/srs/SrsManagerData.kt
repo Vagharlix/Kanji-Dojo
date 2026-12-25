@@ -1,7 +1,7 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 
 data class SrsDecksData<Deck, PracticeType>(

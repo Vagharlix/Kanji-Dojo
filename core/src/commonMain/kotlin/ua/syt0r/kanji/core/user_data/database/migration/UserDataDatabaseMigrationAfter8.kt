@@ -2,12 +2,12 @@ package ua.syt0r.kanji.core.user_data.database.migration
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.DefaultFsrsScheduler
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
+import kotlin.time.Instant
 
 object UserDataDatabaseMigrationAfter8 : UserDataDatabaseContract.Migration {
 

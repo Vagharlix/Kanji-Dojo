@@ -1,6 +1,5 @@
 package ua.syt0r.kanji.core.srs.fsrs
 
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Learning
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.New
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Relearning
@@ -13,6 +12,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
+import kotlin.time.Instant
 
 const val DEFAULT_DESIRED_RETENTION = 0.9
 const val MIN_DESIRED_RETENTION = 0.70

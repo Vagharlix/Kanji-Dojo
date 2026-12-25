@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.debounceFirst
 import ua.syt0r.kanji.core.srs.SessionCard
 import ua.syt0r.kanji.core.srs.SessionRules
@@ -29,6 +28,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 
 interface PracticeQueue<State, Descriptor> {

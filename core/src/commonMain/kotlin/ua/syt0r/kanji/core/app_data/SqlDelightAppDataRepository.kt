@@ -15,8 +15,8 @@ import ua.syt0r.kanji.core.app_data.data.ReadingType
 import ua.syt0r.kanji.core.app_data.data.VocabReading
 import ua.syt0r.kanji.core.app_data.data.VocabReadingInfo
 import ua.syt0r.kanji.core.app_data.db.AppDataDatabase
-import ua.syt0r.kanji.core.appdata.db.LettersQueries
-import ua.syt0r.kanji.core.appdata.db.VocabQueries
+import ua.syt0r.kanji.core.app_data.db.LettersQueries
+import ua.syt0r.kanji.core.app_data.db.VocabQueries
 import ua.syt0r.kanji.core.logger.Logger
 
 class SqlDelightAppDataRepository(

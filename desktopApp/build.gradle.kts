@@ -10,16 +10,12 @@ kotlin {
     jvm()
 
     jvmToolchain(17)
-    compilerOptions {
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-    }
 
     sourceSets {
 
         jvmMain {
             dependencies {
-                implementation(compose.components.resources)
+                implementation(libs.compose.components.resources)
                 implementation(project(":core"))
             }
         }
@@ -42,6 +38,6 @@ compose.resources {
 }
 
 aboutLibraries {
-    configPath = "core/credits"
-    excludeFields = arrayOf("generated")
+    collect.configPath = file("../core/credits")
+    export.excludeFields = setOf("generated")
 }

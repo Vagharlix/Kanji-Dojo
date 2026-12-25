@@ -2,11 +2,11 @@ package ua.syt0r.kanji.core.srs
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import kotlin.time.Instant
 
 interface VocabSrsManager {
     val dataChangeFlow: SharedFlow<Unit>

@@ -6,7 +6,7 @@ import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import ua.syt0r.kanji.core.file.PlatformFile
-import ua.syt0r.kanji.core.userdata.db.UserDataQueries
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 
 interface UserDataDatabaseContract {
 

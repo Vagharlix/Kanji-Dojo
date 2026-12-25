@@ -3,7 +3,6 @@ package ua.syt0r.kanji.core.srs.rwkv
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.Fsrs7
 import ua.syt0r.kanji.core.srs.fsrs.FsrsConfigurationRepository
@@ -15,6 +14,7 @@ import kotlin.time.DurationUnit
 import kotlin.time.measureTime
 import kotlin.time.measureTimedValue
 import ua.syt0r.kanji.core.srs.fsrs.cardKey
+import kotlin.time.Instant
 
 /**
  * Compares predictions with what the user really answered, by reading the history again from the

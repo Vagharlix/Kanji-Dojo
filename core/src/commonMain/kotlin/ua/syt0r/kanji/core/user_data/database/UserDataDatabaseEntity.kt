@@ -1,13 +1,13 @@
 package ua.syt0r.kanji.core.user_data.database
 
 import app.cash.sqldelight.db.SqlDriver
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 
 data class DatabaseConnection(

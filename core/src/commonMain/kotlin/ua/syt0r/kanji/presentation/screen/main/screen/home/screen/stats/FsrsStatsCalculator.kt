@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats
 
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
@@ -21,6 +20,7 @@ import ua.syt0r.kanji.core.srs.fsrs.splitAtResets
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import kotlin.time.Duration.Companion.days
 import kotlin.time.DurationUnit
+import kotlin.time.Instant
 
 /**
  * Computes FSRS based statistics (true retention, forecast, memory state distributions)

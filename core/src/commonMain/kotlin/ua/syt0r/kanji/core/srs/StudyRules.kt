@@ -1,10 +1,10 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardParams
 import ua.syt0r.kanji.core.srs.fsrs.FsrsConfiguration
 import ua.syt0r.kanji.core.srs.fsrs.retrievability
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesReviewOrder
+import kotlin.time.Instant
 
 /**
  * Decides which cards can be studied at a given moment.
@@ -72,7 +72,7 @@ class StudyRules(
 
             // Same order for the whole day
             PreferencesReviewOrder.Random -> items.sortedByKey {
-                (card(it).first.hashCode() xor due.today.toEpochDays()) * 0x9E3779B1.toInt()
+                (card(it).first.hashCode() xor due.today.toEpochDays().toInt()) * 0x9E3779B1.toInt()
             }
         }
 

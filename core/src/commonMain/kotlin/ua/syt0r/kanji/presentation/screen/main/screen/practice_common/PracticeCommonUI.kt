@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -322,13 +323,16 @@ fun PracticeConfigurationItemsSelector(
             inactiveTickColor = MaterialTheme.colorScheme.primary
         )
 
+        // Le champ de texte change aussi cette valeur
+        val sliderState = remember(state.range) { SliderState(trackRange = state.range) }
+        sliderState.value = state.selectedCountFloatState.value
+
         Slider(
-            value = state.selectedCountFloatState.value,
+            state = sliderState,
             onValueChange = {
                 state.selectedCountFloatState.value = it
                 state.selectedCountTextState.value = it.roundToInt().toString()
             },
-            valueRange = state.range,
             modifier = Modifier.weight(1f),
             track = {
                 SliderDefaults.Track(

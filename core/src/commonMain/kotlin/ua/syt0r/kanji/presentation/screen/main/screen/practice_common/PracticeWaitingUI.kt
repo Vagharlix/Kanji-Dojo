@@ -14,12 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.practice_waiting_message
 import ua.syt0r.kanji.practice_waiting_title
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Shown when the remaining cards were answered too recently to be repeated already. */
 @Composable

@@ -8,7 +8,7 @@
 
 ## Set up a checkout
 
-You need JDK 17 and, for the Android app, the Android SDK with platform 36. Point to the SDK with `ANDROID_HOME` or with `sdk.dir` in `local.properties`, which git ignores.
+You need JDK 17 and, for the Android app, the Android SDK with platform 37.1. Point to the SDK with `ANDROID_HOME` or with `sdk.dir` in `local.properties`, which git ignores.
 
 The first build downloads the dictionary database and the voices, about once per version of these files.
 

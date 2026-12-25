@@ -4,7 +4,7 @@
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
-      <option name="scriptParameters" value="-PaboutLibraries.exportPath=src/jvmMain/composeResources/files/ -PaboutLibraries.exportVariant=jvm" />
+      <option name="scriptParameters" value="-PaboutLibraries.outputFile=src/jvmMain/composeResources/files/aboutlibraries.json -PaboutLibraries.exportVariant=jvmMain" />
       <option name="taskDescriptions">
         <list />
       </option>

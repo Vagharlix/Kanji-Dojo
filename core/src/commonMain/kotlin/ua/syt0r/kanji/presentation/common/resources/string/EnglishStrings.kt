@@ -11,6 +11,7 @@ import androidx.compose.ui.text.withStyle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
+import kotlinx.datetime.number
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.withClickableUrl
@@ -215,7 +216,7 @@ object EnglishStatsStrings : StatsStrings {
     override val heatmapLongestStreak: (Int) -> String = { "Longest streak: $it days" }
     override val heatmapCurrentStreak: (Int) -> String = { "Current streak: $it days" }
     override val heatmapSelectedDay: (LocalDate, Int) -> String = { date, reviews ->
-        "${months[date.monthNumber - 1]} ${date.dayOfMonth}, ${date.year}: $reviews reviews"
+        "${months[date.month.number - 1]} ${date.day}, ${date.year}: $reviews reviews"
     }
     override val heatmapHint: String = "Tap a day to see its reviews"
     override val heatmapLess: String = "Less"

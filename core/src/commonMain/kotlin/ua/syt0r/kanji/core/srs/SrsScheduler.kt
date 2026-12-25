@@ -2,7 +2,6 @@ package ua.syt0r.kanji.core.srs
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Instant
 import kotlinx.datetime.daysUntil
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard
 import ua.syt0r.kanji.core.srs.fsrs.FsrsConfiguration
@@ -14,6 +13,7 @@ import ua.syt0r.kanji.core.srs.rwkv.RwkvService
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSchedulerMode
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 interface SrsScheduler {
 

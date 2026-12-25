@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter
 
 import androidx.compose.runtime.State
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueProgress
@@ -10,6 +9,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.Lette
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeSummaryItem
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 interface LetterPracticeScreenContract {
 

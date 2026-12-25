@@ -1,8 +1,8 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesReviewOrder
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** A card of a running session */
 data class SessionCard(

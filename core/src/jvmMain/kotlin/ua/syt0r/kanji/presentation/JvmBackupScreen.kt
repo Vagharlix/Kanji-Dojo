@@ -7,7 +7,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import org.koin.core.module.Module
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFile
@@ -23,6 +22,7 @@ import java.io.File
 import javax.swing.JFileChooser
 import javax.swing.JFrame
 import javax.swing.filechooser.FileFilter
+import kotlin.time.Instant
 
 fun Module.backupScreenComponents() {
 

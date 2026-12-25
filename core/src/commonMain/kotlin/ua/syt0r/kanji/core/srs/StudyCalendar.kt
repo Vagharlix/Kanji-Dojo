@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.core.srs
 
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -9,6 +8,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** Study days, which start at the time chosen by the user instead of midnight. */
 class StudyCalendar(
@@ -24,6 +24,6 @@ class StudyCalendar(
     fun start(date: LocalDate): Instant =
         LocalDateTime(date, dayStart).toInstant(timeZone)
 
-    fun dayNumber(instant: Instant): Int = date(instant).toEpochDays()
+    fun dayNumber(instant: Instant): Int = date(instant).toEpochDays().toInt()
 
 }

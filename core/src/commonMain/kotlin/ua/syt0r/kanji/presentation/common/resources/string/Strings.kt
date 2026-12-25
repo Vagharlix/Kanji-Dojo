@@ -7,6 +7,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.number
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
@@ -366,7 +367,7 @@ interface DeckDetailsStrings {
 
     val groupDetailsDateTimeFormatter: (LocalDateTime) -> String
         get() = {
-            it.run { "${dayOfMonth.withLeading0}/${monthNumber.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}" }
+            it.run { "${day.withLeading0}/${month.number.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}" }
         }
     val groupDetailsButton: String
 

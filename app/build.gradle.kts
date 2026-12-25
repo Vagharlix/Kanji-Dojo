@@ -1,8 +1,7 @@
 plugins {
     id("com.android.application")
-    kotlin("android")
     kotlin("plugin.compose")
-    id("com.mikepenz.aboutlibraries.plugin")
+    id("com.mikepenz.aboutlibraries.plugin.android")
 }
 
 kotlin {
@@ -13,7 +12,9 @@ android {
 
     namespace = "ua.syt0r.kanji"
 
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         // Ne change plus après la 3.0.0 : Android y verrait une autre app, sans la progression
         applicationId = "app.kanjidojo.fsrs"
@@ -58,6 +59,6 @@ dependencies {
 }
 
 aboutLibraries {
-    configPath = "core/credits"
-    excludeFields = arrayOf("generated")
+    collect.configPath = file("../core/credits")
+    export.excludeFields = setOf("generated")
 }

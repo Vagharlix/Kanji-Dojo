@@ -1,10 +1,10 @@
 package ua.syt0r.kanji.core.srs.use_case
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.srs.SrsItemStatus
 import ua.syt0r.kanji.core.time.TimeUtils
+import kotlin.time.Instant
 
 interface GetSrsStatusUseCase {
     operator fun invoke(expectedReviewTime: Instant?): SrsItemStatus
