@@ -162,8 +162,10 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         val updatedItem = item.copyForRepeat(answer)
 
         // Saved first, the choice of the next card may depend on this answer
-        srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
-        saveReviewHistory(item, answer, instant, reviewDuration)
+        srsCardRepository.saveAnswer(
+            card = answer.srsAnswer.card,
+            review = createReview(item, answer, instant, reviewDuration)
+        )
         saveSummaryData(updatedItem)
 
         answersCount++
@@ -271,23 +273,20 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
         summaryItems[queueItem.srsCardKey] = summaryItem
     }
 
-    private suspend fun saveReviewHistory(
+    private fun createReview(
         queueItem: QueueItem,
         answer: PracticeAnswer,
-        reviewStart: Instant,
+        answerTime: Instant,
         reviewDuration: Duration
-    ) {
-        val item = ReviewHistoryItem(
-            key = queueItem.srsCardKey.itemKey,
-            practiceType = queueItem.srsCardKey.practiceType,
-            timestamp = reviewStart,
-            duration = reviewDuration,
-            grade = answer.srsAnswer.grade,
-            mistakes = answer.mistakes,
-            deckId = queueItem.deckId
-        )
-        reviewHistoryRepository.addReview(item)
-    }
+    ) = ReviewHistoryItem(
+        key = queueItem.srsCardKey.itemKey,
+        practiceType = queueItem.srsCardKey.practiceType,
+        timestamp = answerTime,
+        duration = reviewDuration,
+        grade = answer.srsAnswer.grade,
+        mistakes = answer.mistakes,
+        deckId = queueItem.deckId
+    )
 
     private companion object {
         val MIN_WAIT = 100.milliseconds

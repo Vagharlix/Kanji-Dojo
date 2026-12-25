@@ -53,7 +53,9 @@ interface VocabPracticeRepository : ObservableRepository {
 interface FsrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): FsrsCard?
     suspend fun getAll(): Map<SrsCardKey, FsrsCard>
-    suspend fun update(key: SrsCardKey, card: FsrsCard)
+
+    /** Enregistre la carte et la révision ensemble, ou aucune des deux. */
+    suspend fun saveAnswer(card: FsrsCard, review: ReviewHistoryItem)
     suspend fun updateAll(cards: Map<SrsCardKey, FsrsCard>)
 
     /** Makes the cards new again and records the reset time; review history is kept */
@@ -62,7 +64,6 @@ interface FsrsCardRepository : ObservableRepository {
 }
 
 interface ReviewHistoryRepository {
-    suspend fun addReview(item: ReviewHistoryItem)
     suspend fun getReviews(start: Instant, end: Instant): List<ReviewHistoryItem>
     suspend fun getAllReviews(): List<ReviewHistoryItem>
     suspend fun getFirstReviewTime(key: String, practiceType: Long): Instant?

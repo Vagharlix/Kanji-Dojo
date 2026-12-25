@@ -11,6 +11,7 @@ import ua.syt0r.kanji.core.user_data.database.CachedUserDataState
 import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableUserDataRepository
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.db.Fsrs_card
 import ua.syt0r.kanji.core.user_data.db.UserDataQueries
@@ -45,9 +46,13 @@ class SqlDelightFsrsCardRepository private constructor(
         return getRepoData().cardsMap
     }
 
-    override suspend fun update(key: SrsCardKey, card: FsrsCard) {
+    override suspend fun saveAnswer(card: FsrsCard, review: ReviewHistoryItem) {
+        val key = SrsCardKey(review.key, review.practiceType)
         updateCache { it + (key to card) }
-        writeTransaction { upsertFsrsCard(covert(key, card)) }
+        writeTransaction {
+            upsertFsrsCard(covert(key, card))
+            saveReview(review)
+        }
     }
 
     override suspend fun updateAll(cards: Map<SrsCardKey, FsrsCard>) {
