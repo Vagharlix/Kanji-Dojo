@@ -216,7 +216,7 @@ object EnglishStatsStrings : StatsStrings {
     override val heatmapLongestStreak: (Int) -> String = { "Longest streak: $it days" }
     override val heatmapCurrentStreak: (Int) -> String = { "Current streak: $it days" }
     override val heatmapSelectedDay: (LocalDate, Int) -> String = { date, reviews ->
-        "${months[date.month.number - 1]} ${date.day}, ${date.year}: $reviews reviews"
+        date.run { "${months[month.number - 1]} $day, $year: $reviews reviews" }
     }
     override val heatmapHint: String = "Tap a day to see its reviews"
     override val heatmapLess: String = "Less"
