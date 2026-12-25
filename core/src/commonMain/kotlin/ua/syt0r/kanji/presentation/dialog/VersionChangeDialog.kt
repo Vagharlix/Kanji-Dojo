@@ -49,6 +49,13 @@ fun VersionChangeDialog(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
+                version("3.1.1", LocalDate(2026, 12, 25)) {
+                    append(
+                        """
+                        - Closing the app right after an answer can no longer lose its review
+                        """.trimIndent()
+                    )
+                }
                 version("3.1.0", LocalDate(2026, 12, 25)) {
                     append(
                         """
