@@ -15,6 +15,7 @@ import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.srs.fsrs.FsrsConfigurationRepository
 import ua.syt0r.kanji.core.srs.rwkv.RwkvService
 import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -36,6 +37,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     deckChangesFlow: SharedFlow<Unit>,
     srsChangesFlow: SharedFlow<Unit>,
     private val dependencies: SrsManagerDependencies,
+    private val reviewHistoryRepository: ReviewHistoryRepository,
     private val coroutineScope: CoroutineScope
 ) where PracticeType : ua.syt0r.kanji.core.srs.PracticeType,
         Deck : SrsDeckData<PracticeType, ItemType> {
@@ -70,6 +72,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 
     protected abstract val practiceTypes: List<PracticeType>
 
+    protected abstract fun getSrsKey(practiceType: PracticeType, item: ItemType): SrsCardKey
+
     protected abstract suspend fun getDeckDescriptors(): List<SrsDeckDescriptor<ItemType, PracticeType>>
     protected abstract suspend fun getDeckSortConfiguration(): DeckSortConfiguration
     protected abstract suspend fun getDeckLimit(
@@ -83,6 +87,53 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         deckLimit: DeckLimit,
         currentSrsDate: LocalDate
     ): Deck
+
+    protected suspend fun createDeckDescriptor(
+        id: Long,
+        title: String,
+        position: Int,
+        items: List<ItemType>,
+        resets: Map<SrsCardKey, List<Instant>>
+    ): SrsDeckDescriptor<ItemType, PracticeType> {
+        val historyStats = reviewHistoryRepository
+            .getReviewHistoryStatsForKeys(keys = items.map { it.toString() })
+
+        val itemsDataMap = practiceTypes.associateWith { practiceType ->
+            val itemsData: Map<ItemType, SrsCardData> = items.associateWith { item ->
+                val key = getSrsKey(practiceType, item)
+                val card = dependencies.srsCardRepository.get(key)
+                val practiceTypeStat = historyStats[key.itemKey]?.practiceTypeToDataMap
+                    ?.get(key.practiceType)
+                val firstReview = reviewHistoryRepository.firstReviewSinceReset(
+                    key, card, practiceTypeStat?.firstReview, resets[key]
+                )
+                SrsCardData(
+                    key = key,
+                    card = card,
+                    status = getSrsStatus(key, card),
+                    lapses = card?.fsrsCard?.lapses ?: 0,
+                    repeats = card?.fsrsCard?.repeats ?: 0,
+                    firstReview = firstReview,
+                    firstReviewSrsDate = firstReview?.toSrsDate(),
+                    lastReview = card?.lastReview,
+                    lastReviewSrsDate = card?.lastReview?.toSrsDate(),
+                    expectedReviewDate = card?.expectedReview?.toSrsDate()
+                )
+            }
+            PracticeTypeDeckData(itemsData = itemsData)
+        }
+
+        return SrsDeckDescriptor(
+            id = id,
+            title = title,
+            position = position,
+            lastReview = historyStats
+                .flatMap { it.value.practiceTypeToDataMap.values }
+                .maxOfOrNull { it.lastReview },
+            items = items,
+            itemsData = itemsDataMap
+        )
+    }
 
     private suspend fun getDecksComparator(): Comparator<SrsDeckDescriptor<ItemType, PracticeType>> {
         val deckSortConfiguration = getDeckSortConfiguration()
@@ -191,10 +242,10 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         }
     }
 
-    protected fun Instant.toSrsDate(): LocalDate = rules.due.calendar.date(this)
+    private fun Instant.toSrsDate(): LocalDate = rules.due.calendar.date(this)
 
     /** See [StudyRules]. */
-    protected fun getSrsStatus(key: SrsCardKey, srsCard: SrsCard?): SrsItemStatus =
+    private fun getSrsStatus(key: SrsCardKey, srsCard: SrsCard?): SrsItemStatus =
         rules.status(key, srsCard)
 
     /**
