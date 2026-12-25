@@ -11,7 +11,7 @@ Paths are relative to `core/src/commonMain/kotlin/ua/syt0r/kanji/core/srs`.
 | `fsrs/Fsrs7.kt`, `fsrs/Fsrs7Optimizer.kt` | FSRS-7 formulas, default parameters and training setup by [Open Spaced Repetition](https://github.com/open-spaced-repetition/fsrs-rs) | [BSD-3-Clause](#bsd-3-clause) |
 | `fsrs/Fsrs7.kt`: search of an interval from the forgetting curve | [Jiten](https://github.com/Sirush/Jiten) | [Apache-2.0](licenses/Apache-2.0.txt) |
 | `fsrs/FsrsScheduler.kt`, `fsrs/ReviewFuzz.kt`, `SrsDueRules.kt`, `StudyRules.kt`, `SessionRules.kt`, `rwkv/RwkvCurveIntervals.kt` | Review scheduling of [Anki](https://github.com/ankitects/anki), copyright Ankitects Pty Ltd and contributors, and of [its version with RWKV](https://github.com/JSchoreels/anki) | [AGPL-3.0-or-later](licenses/AGPL-3.0-or-later.txt) |
-| `rwkv/RwkvModel.kt`, `rwkv/RwkvWeights.kt`, `rwkv/RwkvFeatures.kt`, `rwkv/RwkvHistory.kt` | Model architecture, inputs and file format documented by [anki-rwkv](https://github.com/JSchoreels/anki-rwkv) | [MIT](#mit) |
+| `rwkv/RwkvModel.kt`, `rwkv/RwkvModelLoader.kt`, `rwkv/RwkvLayers.kt`, `rwkv/RwkvStates.kt`, `rwkv/RwkvOutput.kt`, `rwkv/RwkvWeights.kt`, `rwkv/RwkvFeatures.kt`, `rwkv/RwkvHistory.kt` | Model architecture, inputs and file format documented by [anki-rwkv](https://github.com/JSchoreels/anki-rwkv) | [MIT](#mit) |
 
 Files adapted from AGPL-3.0-or-later code stay under that license. Section 13 of the GPL-3.0
 allows combining them with the rest of the app.
