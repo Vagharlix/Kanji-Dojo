@@ -104,7 +104,7 @@ fun DeckDashboardLoadedStateContainer(
 
 }
 
-fun DeckDashboardListState.addMergeItems(
+fun DeckDashboardListState<*, *>.addMergeItems(
     scope: LazyListScope,
     listMode: DeckDashboardListMode.MergeMode,
 ) = scope.apply {
@@ -197,7 +197,7 @@ fun DeckDashboardListState.addMergeItems(
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-fun DeckDashboardListState.addSortItems(
+fun DeckDashboardListState<*, *>.addSortItems(
     scope: LazyListScope,
     listMode: DeckDashboardListMode.SortMode
 ) = scope.apply {
@@ -305,7 +305,7 @@ fun <T> List<T>.withSwappedItems(index1: Int, index2: Int): List<T> {
 }
 
 fun LazyListScope.deckDashboardListModeButtons(
-    listState: DeckDashboardListState,
+    listState: DeckDashboardListState<*, *>,
     mergeDecks: (DecksMergeRequestData) -> Unit,
     sortDecks: (DecksSortRequestData) -> Unit,
 ) = item {

@@ -11,7 +11,7 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 
 @Composable
 fun MergeConfirmationDialog(
-    decks: List<DeckDashboardItem>,
+    decks: List<DeckDashboardItem<*, *>>,
     listMode: DeckDashboardListMode.MergeMode,
     onDismissRequest: () -> Unit,
     onConfirmed: (DecksMergeRequestData) -> Unit

@@ -9,21 +9,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.common.ui.kanji.PreviewKanji
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardContent
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardPracticeTypeItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckStudyProgress
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenUI
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardPracticeTypeItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardScreenUI
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckStudyProgress
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 
 
 private fun randomKanjiList(count: Int) = (0 until count).map { PreviewKanji.randomKanji() }
 
-private fun randomStudyProgress(): LetterDeckStudyProgress {
-    return LetterDeckStudyProgress(
+private fun randomStudyProgress(): DeckStudyProgress<String> {
+    return DeckStudyProgress(
         completed = randomKanjiList(Random.nextInt(1, 6)),
         due = randomKanjiList(Random.nextInt(1, 6)),
         new = randomKanjiList(Random.nextInt(1, 30)),
@@ -33,19 +33,21 @@ private fun randomStudyProgress(): LetterDeckStudyProgress {
     )
 }
 
-private fun getLoadedState(itemsCount: Int): ScreenState.Loaded {
+private fun getLoadedContent(
+    itemsCount: Int
+): DeckDashboardContent<String, ScreenLetterPracticeType> {
     val practiceTypeItems = ScreenLetterPracticeType.entries
-        .map { LetterDeckDashboardPracticeTypeItem(it, Random.nextBoolean()) }
-    return ScreenState.Loaded(
+        .map { DeckDashboardPracticeTypeItem(it, Random.nextBoolean()) }
+    return DeckDashboardContent(
         listState = DeckDashboardListState(
             items = (0 until itemsCount).map {
-                LetterDeckDashboardItem(
+                DeckDashboardItem(
                     deckId = Random.nextLong(),
                     title = "Grade $it",
                     position = 1,
                     elapsedSinceLastReview = 1.days,
-                    writingProgress = randomStudyProgress(),
-                    readingProgress = randomStudyProgress()
+                    studyProgress = ScreenLetterPracticeType.entries
+                        .associateWith { randomStudyProgress() }
                 )
             },
             sortByReviewTime = false,
@@ -59,19 +61,19 @@ private fun getLoadedState(itemsCount: Int): ScreenState.Loaded {
 
 @Composable
 private fun ScreenPreview(
-    state: ScreenState.Loaded = getLoadedState(10),
+    content: DeckDashboardContent<String, ScreenLetterPracticeType> = getLoadedContent(10),
     useDarkTheme: Boolean = false,
 ) {
     AppTheme(useDarkTheme) {
         Surface {
-            LettersDashboardScreenUI(
-                state = rememberUpdatedState(newValue = state),
+            DeckDashboardScreenUI(
+                content = rememberUpdatedState(newValue = content),
                 mergeDecks = { },
                 sortDecks = { },
                 navigateToDeckDetails = {},
                 navigateToDeckEdit = {},
                 startQuickPractice = { _, _, _ -> },
-                navigateToDeckPicker = {}
+                createDeck = {}
             )
         }
     }
@@ -81,7 +83,7 @@ private fun ScreenPreview(
 @Composable
 private fun EmptyPreview() {
     ScreenPreview(
-        state = getLoadedState(0)
+        content = getLoadedContent(0)
     )
 }
 

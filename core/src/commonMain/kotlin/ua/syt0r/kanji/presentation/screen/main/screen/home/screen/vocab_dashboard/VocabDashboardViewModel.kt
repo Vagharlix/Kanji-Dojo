@@ -1,118 +1,53 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.RefreshableData
+import kotlinx.coroutines.flow.Flow
+import ua.syt0r.kanji.core.srs.VocabPracticeType
+import ua.syt0r.kanji.core.srs.VocabSrsDecksData
+import ua.syt0r.kanji.core.srs.VocabSrsManager
+import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
+import ua.syt0r.kanji.core.time.TimeUtils
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
-import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
-import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksMergeRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.VocabDeckDashboardPracticeTypeItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.MergeVocabDecksUseCase
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.SubscribeOnDashboardVocabDecksUseCase
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.UpdateVocabDecksOrderUseCase
-import kotlin.time.Duration.Companion.seconds
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardSource
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardViewModel
 
 class VocabDashboardViewModel(
-    private val viewModelScope: CoroutineScope,
-    subscribeOnDashboardVocabDecksUseCase: SubscribeOnDashboardVocabDecksUseCase,
-    private val mergeVocabDecksUseCase: MergeVocabDecksUseCase,
-    private val updateDecksOrderUseCase: UpdateVocabDecksOrderUseCase,
-    private val preferencesRepository: PreferencesContract.AppPreferences
-) : VocabDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
+    viewModelScope: CoroutineScope,
+    source: VocabDashboardSource,
+    timeUtils: TimeUtils
+) : DeckDashboardViewModel<Long, VocabPracticeType, ScreenVocabPracticeType>(
+    viewModelScope = viewModelScope,
+    source = source,
+    timeUtils = timeUtils
+)
 
-    private val sortRequestsChannel = Channel<DecksSortRequestData>()
+class VocabDashboardSource(
+    private val srsManager: VocabSrsManager,
+    private val practiceRepository: VocabPracticeRepository,
+    private val appPreferences: PreferencesContract.AppPreferences
+) : DeckDashboardSource<Long, VocabPracticeType, ScreenVocabPracticeType> {
 
-    private val _screenState = MutableStateFlow<ScreenState>(ScreenState.Loading)
-    override val screenState: StateFlow<ScreenState> = _screenState
+    override val dataChangeFlow: Flow<Unit> = srsManager.dataChangeFlow
 
-    override val lifecycleState: MutableStateFlow<LifecycleState> =
-        MutableStateFlow(LifecycleState.Hidden)
+    override val practiceTypes: Map<VocabPracticeType, ScreenVocabPracticeType> =
+        ScreenVocabPracticeType.entries.associateBy { it.dataType }
 
-    init {
+    override val sortByTime: SuspendedProperty<Boolean> = appPreferences.vocabDashboardSortByTime
 
-        subscribeOnDashboardVocabDecksUseCase(lifecycleState)
-            .onEach { data ->
-                _screenState.value = when (data) {
-                    is RefreshableData.Loading ->
-                        ScreenState.Loading
+    override suspend fun getDecks(): VocabSrsDecksData = srsManager.getDecks()
 
-                    is RefreshableData.Loaded -> {
-                        val screenData = data.value
-                        val sortByTimeEnabled = preferencesRepository.vocabDashboardSortByTime.get()
-                        val listState = DeckDashboardListState(
-                            items = screenData.decks,
-                            sortByReviewTime = sortByTimeEnabled,
-                            showDailyNewIndicator = screenData.dailyLimitEnabled,
-                            mode = mutableStateOf(DeckDashboardListMode.Browsing)
-                        )
+    override suspend fun mergeDecks(title: String, deckIds: List<Long>) =
+        practiceRepository.mergeDecks(title, deckIds)
 
-                        val practiceTypeItems = ScreenVocabPracticeType.values()
-                            .map { practiceType ->
-                                val hasPendingReviews = listState.items.any {
-                                    it.studyProgress.getValue(practiceType).run {
-                                        dailyNew.isNotEmpty() || dailyDue.isNotEmpty()
-                                    }
-                                }
-                                VocabDeckDashboardPracticeTypeItem(
-                                    practiceType = practiceType,
-                                    hasPendingReviews = hasPendingReviews
-                                )
-                            }
+    override suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>) =
+        practiceRepository.updateDeckPositions(deckIdToPositionMap)
 
-                        val practiceType = ScreenVocabPracticeType
-                            .from(preferencesRepository.vocabDashboardPracticeType.get())
+    override suspend fun getSelectedPracticeType(): ScreenVocabPracticeType =
+        ScreenVocabPracticeType.from(appPreferences.vocabDashboardPracticeType.get())
 
-                        val selectedItemState = mutableStateOf(
-                            practiceTypeItems.first { it.practiceType == practiceType }
-                        )
-
-                        snapshotFlow { selectedItemState.value }
-                            .map { it.practiceType.preferencesType }
-                            .onEach { preferencesRepository.vocabDashboardPracticeType.set(it) }
-                            .launchIn(viewModelScope)
-
-                        ScreenState.Loaded(
-                            listState = listState,
-                            practiceTypeItems = practiceTypeItems,
-                            selectedPracticeTypeItem = selectedItemState
-                        )
-                    }
-                }
-
-            }
-            .launchIn(viewModelScope)
-
-        sortRequestsChannel.consumeAsFlow()
-            // To avoid infinite loading when rapidly clicking on apply sort button
-            .debounce(1.seconds)
-            .onEach { updateDecksOrderUseCase.update(it) }
-            .launchIn(viewModelScope)
-    }
-
-    override fun mergeDecks(data: DecksMergeRequestData) {
-        _screenState.value = ScreenState.Loading
-        viewModelScope.launch { mergeVocabDecksUseCase(data) }
-    }
-
-    override fun sortDecks(data: DecksSortRequestData) {
-        _screenState.value = ScreenState.Loading
-        viewModelScope.launch { sortRequestsChannel.send(data) }
-    }
+    override suspend fun setSelectedPracticeType(practiceType: ScreenVocabPracticeType) =
+        appPreferences.vocabDashboardPracticeType.set(practiceType.preferencesType)
 
 }

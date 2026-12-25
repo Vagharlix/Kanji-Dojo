@@ -1,22 +1,24 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardScreenUI
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 
 @Composable
 fun LettersDashboardScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: LettersDashboardScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: LettersDashboardViewModel = getMultiplatformViewModel()
 ) {
 
-    LettersDashboardScreenUI(
-        state = viewModel.state,
+    DeckDashboardScreenUI(
+        content = viewModel.content.collectAsState(),
         mergeDecks = { viewModel.mergeDecks(it) },
         sortDecks = { viewModel.sortDecks(it) },
         navigateToDeckDetails = {
@@ -36,7 +38,7 @@ fun LettersDashboardScreen(
             )
             mainNavigationState.navigate(destination)
         },
-        navigateToDeckPicker = {
+        createDeck = {
             val destination = MainDestination.DeckPicker(DeckPickerScreenConfiguration.Letters)
             mainNavigationState.navigate(destination)
         }
