@@ -2,12 +2,13 @@ package ua.syt0r.kanji.core.srs
 
 import ua.syt0r.kanji.core.user_data.database.FsrsCardRepository
 import ua.syt0r.kanji.core.user_data.database.ObservableRepository
+import ua.syt0r.kanji.core.user_data.database.ReviewHistoryItem
 import kotlin.time.Instant
 
 interface SrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): SrsCard?
     suspend fun getAll(): Map<SrsCardKey, SrsCard>
-    suspend fun update(key: SrsCardKey, card: SrsCard)
+    suspend fun saveAnswer(card: SrsCard, review: ReviewHistoryItem)
     suspend fun updateAll(cards: Map<SrsCardKey, SrsCard>)
     suspend fun reset(keys: Collection<SrsCardKey>, time: Instant)
     suspend fun getResets(): Map<SrsCardKey, List<Instant>>
@@ -26,8 +27,8 @@ class DefaultSrsCardRepository(
         return fsrsCardRepository.getAll().mapValues { SrsCard(it.value) }
     }
 
-    override suspend fun update(key: SrsCardKey, card: SrsCard) {
-        fsrsCardRepository.update(key, card.fsrsCard)
+    override suspend fun saveAnswer(card: SrsCard, review: ReviewHistoryItem) {
+        fsrsCardRepository.saveAnswer(card.fsrsCard, review)
     }
 
     override suspend fun reset(keys: Collection<SrsCardKey>, time: Instant) {

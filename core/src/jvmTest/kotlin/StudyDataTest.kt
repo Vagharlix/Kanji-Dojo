@@ -60,6 +60,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAn
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeQueueItem
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeSummaryItem
 import java.io.File
+import java.sql.SQLException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -96,6 +97,8 @@ class StudyDataTest {
             error("unused")
 
         override suspend fun replaceDatabase(byteReadChannel: ByteReadChannel) = error("unused")
+
+        fun execute(sql: String) = driver.execute(null, sql, 0)
 
         fun close() = driver.close()
     }
@@ -162,9 +165,8 @@ class StudyDataTest {
             )
         )
 
-        suspend fun addReview(key: SrsCardKey, time: Instant, grade: Int = 3) = history.addReview(
-            ReviewHistoryItem(key.itemKey, key.practiceType, time, 5.seconds, grade, 0, 1)
-        )
+        fun review(key: SrsCardKey, time: Instant) =
+            ReviewHistoryItem(key.itemKey, key.practiceType, time, 5.seconds, 3, 0, 1)
     }
 
     private fun test(block: suspend Setup.() -> Unit) {
@@ -204,12 +206,33 @@ class StudyDataTest {
         assertEquals(saved.toEpochMilliseconds(), history.getAllReviews().single().timestamp.toEpochMilliseconds())
     }
 
+    /** Sinon la carte avance alors que la révision manque dans l'historique. */
+    @Test
+    fun anAnswerIsNeverHalfSaved() = test {
+        val key = writing("一")
+        database.execute(
+            """
+            CREATE TRIGGER broken_history BEFORE INSERT ON review_history
+            BEGIN SELECT RAISE(ABORT, 'disk full'); END
+            """.trimIndent()
+        )
+        assertFailsWith<SQLException> {
+            cards.saveAnswer(learningCard(1.minutes), review(key, clock.now()))
+        }
+        assertEquals(emptyList(), database.readTransaction { getFsrsCards().executeAsList() })
+
+        database.execute("DROP TRIGGER broken_history")
+        cards.saveAnswer(learningCard(1.minutes), review(key, clock.now()))
+        assertEquals(1, database.readTransaction { getFsrsCards().executeAsList() }.size)
+        assertEquals(key.itemKey, history.getAllReviews().single().key)
+    }
+
     /** Les cartes en apprentissage ne comptent pas dans la limite, le rappel doit les annoncer. */
     @Test
     fun reminderCountsCardsOutsideTheLimit() = test {
         val letters = listOf("一", "二", "三")
         decks.createDeck("test", letters)
-        letters.forEach { cards.update(writing(it), learningCard(1.minutes)) }
+        cards.updateAll(letters.associate { writing(it) to learningCard(1.minutes) })
         listOf(true, false).forEach { isCombined ->
             dailyLimit.update(
                 isEnabled = true,
@@ -231,7 +254,7 @@ class StudyDataTest {
     fun everyScreenLearnsThatACardBecameDue() = test {
         preferences.learnAheadMinutes.set(0)
         decks.createDeck("test", listOf("一"))
-        cards.update(writing("一"), learningCard(2.seconds))
+        cards.updateAll(mapOf(writing("一") to learningCard(2.seconds)))
         val manager = letterManager()
         val busyScreenEvents = MutableStateFlow(0)
         scope.launch { manager.dataChangeFlow.collect { manager.getDecks() } }
@@ -251,9 +274,9 @@ class StudyDataTest {
     fun cardListsAreSnapshots() = test {
         val old = SrsCardKey("一", 0)
         val new = SrsCardKey("二", 0)
-        fsrsCards.update(old, learningCard(1.minutes).fsrsCard)
+        fsrsCards.updateAll(mapOf(old to learningCard(1.minutes).fsrsCard))
         val snapshot = fsrsCards.getAll()
-        fsrsCards.update(new, learningCard(1.minutes).fsrsCard)
+        fsrsCards.updateAll(mapOf(new to learningCard(1.minutes).fsrsCard))
         fsrsCards.reset(listOf(old), clock.now())
         assertEquals(setOf(old), snapshot.keys)
         assertEquals(setOf(new), fsrsCards.getAll().keys)
@@ -263,9 +286,8 @@ class StudyDataTest {
     @Test
     fun parametersAreSavedWithTheCards() = test {
         val key = writing("一")
-        cards.update(key, learningCard(1.minutes))
-        addReview(key, clock.now() - 3.days)
-        addReview(key, clock.now())
+        listOf(clock.now() - 3.days, clock.now())
+            .forEach { cards.saveAnswer(learningCard(1.minutes), review(key, it)) }
         val parameters = Fsrs7.DEFAULT_PARAMETERS.toMutableList().also { it[2] = 5.0 }
 
         val brokenCards = object : SrsCardRepository by cards {

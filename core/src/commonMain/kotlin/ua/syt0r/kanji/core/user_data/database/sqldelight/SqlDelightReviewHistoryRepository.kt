@@ -9,30 +9,26 @@ import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.db.Review_history
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
+internal fun UserDataQueries.saveReview(item: ReviewHistoryItem) {
+    upsertReview(
+        key = item.key,
+        practice_type = item.practiceType,
+        timestamp = item.timestamp.toEpochMilliseconds(),
+        duration = item.duration.inWholeMilliseconds,
+        grade = item.grade.toLong(),
+        mistakes = item.mistakes.toLong(),
+        deck_id = item.deckId
+    )
+}
 
 class SqlDelightReviewHistoryRepository(
     private val userDataDatabaseManager: UserDataDatabaseContract.Manager
 ) : ReviewHistoryRepository {
-
-    override suspend fun addReview(
-        item: ReviewHistoryItem
-    ): Unit = userDataDatabaseManager.writeTransaction {
-        item.run {
-            upsertReview(
-                key = key,
-                practice_type = practiceType,
-                timestamp = timestamp.toEpochMilliseconds(),
-                duration = duration.inWholeMilliseconds,
-                grade = grade.toLong(),
-                mistakes = mistakes.toLong(),
-                deck_id = deckId
-            )
-        }
-    }
 
     override suspend fun getReviews(
         start: Instant,

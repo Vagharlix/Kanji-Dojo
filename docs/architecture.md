@@ -104,7 +104,6 @@ The version code follows from the version: 3.1.2 gives 30102.
 - **The first build needs the network.** `PrepareAssetsTask` downloads the dictionary and the voices into `composeResources/files`. Git ignores them.
 - **The release build is minified.** Code found only by its name, such as a class loaded by reflection, can work in a debug build and fail in the installed app. It needs a rule in `app/proguard-rules.pro`. A library too old for the Android Gradle plugin can crash the same way, and the CI builds the APK without starting it: after updating either, start the release APK on a phone or an emulator.
 - **The launcher activity must keep its name**, `FdroidMainActivity`. The shortcut on the home screen points to it, and disappears with an update that renames it.
-- **An answer is saved in two transactions**, the card then the history. If the app is killed in between, the card has moved but the answer is missing from the statistics.
 - **A backup can't go back to an older version.** Restoring refuses a database newer than the app.
 - **Short intervals can repeat a card in a loop.** See [the analysis](history/2026-11-12-repeated-cards.md) before changing steps, same-day intervals or the learn ahead limit.
 - **An APK only updates an app signed with the same key.** Local builds, and pull requests from forks or Dependabot, have a throwaway key. Android refuses to install them over the published app.
