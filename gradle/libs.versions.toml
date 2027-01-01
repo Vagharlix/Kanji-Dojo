@@ -11,7 +11,7 @@ sqldelight = "2.4.1"
 wanakana-core = "1.1.1"
 # Plus ancienne que son plugin : la 14 et les suivantes demandent Java 21, et la page des
 # crédits du desktop planterait. Le format de la liste est le même.
-aboutlibraries = "13.2.1"
+aboutlibraries = "15.3.0"
 reorderable = "3.1.0"
 
 core-ktx = "1.20.0"
