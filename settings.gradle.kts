@@ -6,7 +6,7 @@ pluginManagement {
     }
 
     val kotlinVersion = "2.5.0"
-    val agpVersion = "9.4.1"
+    val agpVersion = "9.5.3"
     val aboutLibrariesVersion = "15.3.0"
 
     plugins {
